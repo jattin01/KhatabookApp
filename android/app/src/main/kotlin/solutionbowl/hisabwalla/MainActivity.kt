@@ -1,4 +1,4 @@
-package com.solutionbowl.apna_business_app
+package solutionbowl.hisabwalla
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,5 +1,5 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 

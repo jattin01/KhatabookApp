@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:apna_business_app/domain/entities/invoice_entity.dart';
+import 'package:hisabwalla/domain/entities/invoice_entity.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';

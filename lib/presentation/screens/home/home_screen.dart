@@ -1,19 +1,22 @@
-import 'package:apna_business_app/app/routes/route_names.dart';
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/core/utils/extensions/string_extension.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/domain/entities/home_feed_entity.dart';
-import 'package:apna_business_app/domain/entities/home_user_info.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
-import 'package:apna_business_app/presentation/blocs/home/home_bloc.dart';
-import 'package:apna_business_app/presentation/screens/home/widgets/customer_tile.dart';
-import 'package:apna_business_app/presentation/screens/home/widgets/home_loading_view.dart';
-import 'package:apna_business_app/presentation/screens/home/widgets/transaction_tile.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/branded_error_view.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/empty_state_view.dart';
+import 'dart:math' as math;
+
+import 'package:hisabwalla/app/routes/route_names.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
+import 'package:hisabwalla/domain/entities/home_user_info.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/presentation/blocs/home/home_bloc.dart';
+import 'package:hisabwalla/presentation/screens/home/widgets/customer_tile.dart';
+import 'package:hisabwalla/presentation/screens/home/widgets/home_loading_view.dart';
+import 'package:hisabwalla/presentation/screens/home/widgets/transaction_tile.dart';
+import 'package:hisabwalla/core/services/push_notification_service.dart';
+import 'package:hisabwalla/injection/injection_container.dart';
+import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +44,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ..addListener(() => _maybeLoadMore(_transactionsController, 1));
     _customersController = ScrollController()
       ..addListener(() => _maybeLoadMore(_customersController, 2));
+
+    // Request notification permission and register FCM token with backend.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      getIt<PushNotificationService>().initialize();
+    });
   }
 
   @override
@@ -243,11 +251,10 @@ class _DashboardHeader extends StatelessWidget {
     required this.userInfo,
   });
 
-  // Visible green height below the status bar (device-independent design height)
   static const double _visibleGreenHeight = 138.0;
-  // How many px of the metric cards overlap into the green banner
   static const double _metricsOverlap = 52.0;
   static const double _cardAspectRatio = 1.75;
+  static const double _minCardHeight = 108.0;
 
   final List<_DashboardMetric> metrics;
   final HomeUserInfo userInfo;
@@ -273,7 +280,8 @@ class _DashboardHeader extends StatelessWidget {
         final double gridWidth =
             constraints.maxWidth - 2 * AppDimensions.pagePadding;
         final double cardWidth = (gridWidth - AppDimensions.spaceMD) / 2;
-        final double cardHeight = cardWidth / _cardAspectRatio;
+        final double cardHeight =
+            math.max(_minCardHeight, cardWidth / _cardAspectRatio);
         final double metricsHeight = cardHeight * 2 + AppDimensions.spaceMD;
         final double totalHeight = metricsTop + metricsHeight;
 
@@ -330,7 +338,11 @@ class _DashboardHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppDimensions.spaceLG),
-                      _NotificationBell(count: userInfo.unreadNotifications),
+                      GestureDetector(
+                        onTap: () => context.push(RouteNames.notifications),
+                        child: _NotificationBell(
+                            count: userInfo.unreadNotifications),
+                      ),
                     ],
                   ),
                 ),
@@ -442,8 +454,10 @@ class _MetricCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     metric.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w400,
                       color: Color(0xFF556074),
                     ),
@@ -452,13 +466,17 @@ class _MetricCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppDimensions.spaceMD),
-            Text(
-              metric.amount.toInr,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF18233A),
-                height: 1,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                metric.amount.toInr,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF18233A),
+                  height: 1,
+                ),
               ),
             ),
           ],
@@ -1466,6 +1484,12 @@ class _SettingsShortcutTab extends StatelessWidget {
         onTap: () => context.push(RouteNames.reminders),
       ),
       (
+        icon: Icons.inbox_outlined,
+        title: 'Notifications',
+        subtitle: 'View all payment alerts and account notifications',
+        onTap: () => context.push(RouteNames.notifications),
+      ),
+      (
         icon: Icons.inventory_2_outlined,
         title: 'Inventory',
         subtitle: 'Stock manage karo — add, update, delete items',
@@ -1672,6 +1696,7 @@ class _EmptyDashboardTab extends StatelessWidget {
   static const double _visibleGreenHeight = 138.0;
   static const double _metricsOverlap = 52.0;
   static const double _cardAspectRatio = 1.75;
+  static const double _minCardHeight = 108.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1689,7 +1714,8 @@ class _EmptyDashboardTab extends StatelessWidget {
                   constraints.maxWidth - 2 * AppDimensions.pagePadding;
               final double cardWidth =
                   (gridWidth - AppDimensions.spaceMD) / 2;
-              final double cardHeight = cardWidth / _cardAspectRatio;
+              final double cardHeight =
+                  math.max(_minCardHeight, cardWidth / _cardAspectRatio);
               final double totalHeight =
                   metricsTop + cardHeight * 2 + AppDimensions.spaceMD;
 
@@ -1717,10 +1743,10 @@ class _EmptyDashboardTab extends StatelessWidget {
                             bottomRight: Radius.circular(42),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Expanded(
+                            const Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
@@ -1735,7 +1761,7 @@ class _EmptyDashboardTab extends StatelessWidget {
                                   ),
                                   SizedBox(height: AppDimensions.spaceMD),
                                   Text(
-                                    'Welcome to Apna Business',
+                                    'Welcome to HISABWALLA',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Color(0xFFF1FFF7),
@@ -1744,7 +1770,11 @@ class _EmptyDashboardTab extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            _NotificationBell(count: 0),
+                            GestureDetector(
+                              onTap: () =>
+                                  context.push(RouteNames.notifications),
+                              child: const _NotificationBell(count: 0),
+                            ),
                           ],
                         ),
                       ),
@@ -1866,6 +1896,8 @@ class _EmptyMetricCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.$1,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFFB0B8C1),
@@ -1875,13 +1907,17 @@ class _EmptyMetricCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppDimensions.spaceMD),
-            const Text(
-              '₹0',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFCDD2D8),
-                height: 1,
+            const FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '₹0',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFCDD2D8),
+                  height: 1,
+                ),
               ),
             ),
           ],

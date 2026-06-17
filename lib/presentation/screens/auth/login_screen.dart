@@ -1,10 +1,10 @@
-import 'package:apna_business_app/app/routes/route_names.dart';
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/presentation/blocs/auth/auth_bloc.dart';
-import 'package:apna_business_app/presentation/widgets/buttons/primary_button.dart';
+import 'package:hisabwalla/app/routes/route_names.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
+import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -101,14 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                   const SizedBox(height: AppDimensions.spaceXL),
-                  Center(
-                    child: Text(
-                      'Demo: OTP is 123456',
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),

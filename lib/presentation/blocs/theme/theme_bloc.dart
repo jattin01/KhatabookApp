@@ -1,5 +1,5 @@
-import 'package:apna_business_app/domain/usecases/get_theme_mode_usecase.dart';
-import 'package:apna_business_app/domain/usecases/update_theme_mode_usecase.dart';
+import 'package:hisabwalla/domain/usecases/get_theme_mode_usecase.dart';
+import 'package:hisabwalla/domain/usecases/update_theme_mode_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

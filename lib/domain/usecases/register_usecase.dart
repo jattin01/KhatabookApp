@@ -1,8 +1,8 @@
 // Superseded by VerifyOtpUseCase + SetupBusinessUseCase.
 // Kept as a stub so existing test helpers compile without modification.
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
-import 'package:apna_business_app/domain/repositories/auth_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/domain/repositories/auth_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// @deprecated Use the OTP auth flow instead.

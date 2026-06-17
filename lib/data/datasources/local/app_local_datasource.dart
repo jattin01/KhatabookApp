@@ -1,5 +1,5 @@
-import 'package:apna_business_app/core/storage/local_storage.dart';
-import 'package:apna_business_app/data/models/user_model.dart';
+import 'package:hisabwalla/core/storage/local_storage.dart';
+import 'package:hisabwalla/data/models/user_model.dart';
 
 /// Local persistence access for auth and preferences.
 class AppLocalDataSource {

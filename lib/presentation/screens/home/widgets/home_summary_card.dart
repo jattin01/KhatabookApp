@@ -1,8 +1,8 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/utils/extensions/string_extension.dart';
-import 'package:apna_business_app/domain/entities/home_feed_entity.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
+import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
 import 'package:flutter/material.dart';
 
 /// Dashboard summary card.

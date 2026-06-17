@@ -1,5 +1,5 @@
-import 'package:apna_business_app/data/models/transaction_model.dart';
-import 'package:apna_business_app/domain/entities/home_feed_entity.dart';
+import 'package:hisabwalla/data/models/transaction_model.dart';
+import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'home_feed_model.freezed.dart';

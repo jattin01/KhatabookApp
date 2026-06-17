@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/usecases/complete_onboarding_usecase.dart';
+import 'package:hisabwalla/domain/usecases/complete_onboarding_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

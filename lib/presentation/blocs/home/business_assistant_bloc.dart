@@ -1,9 +1,12 @@
-import 'package:apna_business_app/domain/entities/chat_customer_candidate.dart';
-import 'package:apna_business_app/domain/entities/chat_message_entity.dart';
-import 'package:apna_business_app/domain/repositories/chat_repository.dart';
-import 'package:apna_business_app/domain/usecases/confirm_customer_usecase.dart';
-import 'package:apna_business_app/domain/usecases/confirm_transaction_usecase.dart';
-import 'package:apna_business_app/domain/usecases/send_message_usecase.dart';
+import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
+import 'package:hisabwalla/domain/entities/chat_message_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
+import 'package:hisabwalla/domain/repositories/chat_repository.dart';
+import 'package:hisabwalla/domain/usecases/add_to_inventory_usecase.dart';
+import 'package:hisabwalla/domain/usecases/confirm_customer_usecase.dart';
+import 'package:hisabwalla/domain/usecases/confirm_transaction_usecase.dart';
+import 'package:hisabwalla/domain/usecases/send_message_usecase.dart';
+import 'package:hisabwalla/domain/usecases/skip_product_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,9 +20,13 @@ class BusinessAssistantBloc
     required SendMessageUseCase sendMessageUseCase,
     required ConfirmCustomerUseCase confirmCustomerUseCase,
     required ConfirmTransactionUseCase confirmTransactionUseCase,
+    required AddToInventoryUseCase addToInventoryUseCase,
+    required SkipProductUseCase skipProductUseCase,
   })  : _sendMessageUseCase = sendMessageUseCase,
         _confirmCustomerUseCase = confirmCustomerUseCase,
         _confirmTransactionUseCase = confirmTransactionUseCase,
+        _addToInventoryUseCase = addToInventoryUseCase,
+        _skipProductUseCase = skipProductUseCase,
         super(const BusinessAssistantState(messages: <ChatMessageEntity>[])) {
     on<BusinessAssistantStarted>(_onStarted);
     on<BusinessAssistantMessageSent>(_onMessageSent);
@@ -31,11 +38,15 @@ class BusinessAssistantBloc
     on<BusinessAssistantOtherCustomerRequested>(_onOtherCustomerRequested);
     on<BusinessAssistantDraftConfirmed>(_onDraftConfirmed);
     on<BusinessAssistantDraftCancelled>(_onDraftCancelled);
+    on<BusinessAssistantInventoryAdded>(_onInventoryAdded);
+    on<BusinessAssistantProductSkipped>(_onProductSkipped);
   }
 
   final SendMessageUseCase _sendMessageUseCase;
   final ConfirmCustomerUseCase _confirmCustomerUseCase;
   final ConfirmTransactionUseCase _confirmTransactionUseCase;
+  final AddToInventoryUseCase _addToInventoryUseCase;
+  final SkipProductUseCase _skipProductUseCase;
   int _messageCounter = 0;
 
   String _nextId() => 'msg-${++_messageCounter}';
@@ -79,6 +90,7 @@ class BusinessAssistantBloc
       customerCandidates: [],
       clearPending: true,
       clearVerifying: true,
+      clearInventoryActions: true,
     ));
 
     final result = await _sendMessageUseCase(SendMessageParams.text(trimmed));
@@ -103,6 +115,7 @@ class BusinessAssistantBloc
       customerCandidates: [],
       clearPending: true,
       clearVerifying: true,
+      clearInventoryActions: true,
     ));
 
     final result =
@@ -204,6 +217,45 @@ class BusinessAssistantBloc
     emit(state.copyWith(clearVerifying: true));
   }
 
+  /// Handles the "Add to Inventory" form submission for a not-found product.
+  Future<void> _onInventoryAdded(
+    BusinessAssistantInventoryAdded event,
+    Emitter<BusinessAssistantState> emit,
+  ) async {
+    emit(state.copyWith(
+      isTyping: true,
+      clearInventoryActions: true,
+    ));
+    final result = await _addToInventoryUseCase(
+      AddToInventoryParams(
+        productName: event.productName,
+        pricePerUnit: event.pricePerUnit,
+        unit: event.unit,
+        quantity: event.quantity,
+        pendingTransaction: event.pendingTransaction,
+      ),
+    );
+    _handleResult(result, emit);
+  }
+
+  /// Handles the "Skip & Continue" action for one or more not-found products.
+  Future<void> _onProductSkipped(
+    BusinessAssistantProductSkipped event,
+    Emitter<BusinessAssistantState> emit,
+  ) async {
+    emit(state.copyWith(
+      isTyping: true,
+      clearInventoryActions: true,
+    ));
+    final result = await _skipProductUseCase(
+      SkipProductParams(
+        productNames: event.productNames,
+        pendingTransaction: event.pendingTransaction,
+      ),
+    );
+    _handleResult(result, emit);
+  }
+
   void _handleResult(
     dynamic result,
     Emitter<BusinessAssistantState> emit,
@@ -237,6 +289,7 @@ class BusinessAssistantBloc
           clarificationNeeded: data.clarificationNeeded,
           murilAnalysis: data.murilAnalysis,
           transactionDraft: data.transactionDraft,
+          inventoryActionNeeded: data.inventoryActionNeeded,
         );
         emit(state.copyWith(
           messages: [...state.messages, replyMsg],
@@ -246,6 +299,8 @@ class BusinessAssistantBloc
           clearPending: data.pendingTransaction == null,
           clearVerifying: true,
           detectedLanguage: data.murilAnalysis?.detectedLanguage,
+          inventoryActionNeeded: data.inventoryActionNeeded,
+          clearInventoryActions: data.inventoryActionNeeded.isEmpty,
         ));
       },
     );

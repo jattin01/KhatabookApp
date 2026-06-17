@@ -1,9 +1,9 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/domain/entities/home_feed_entity.dart';
-import 'package:apna_business_app/domain/entities/home_user_info.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/user_entity.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
+import 'package:hisabwalla/domain/entities/home_user_info.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
 import 'package:dartz/dartz.dart';
 
 /// Combined result from the home dashboard API.

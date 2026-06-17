@@ -1,5 +1,5 @@
-import 'package:apna_business_app/data/models/reminder_model.dart';
-import 'package:apna_business_app/domain/entities/reminder_send_result_entity.dart';
+import 'package:hisabwalla/data/models/reminder_model.dart';
+import 'package:hisabwalla/domain/entities/reminder_send_result_entity.dart';
 
 /// Response model for a sent reminder.
 class ReminderSendResultModel {

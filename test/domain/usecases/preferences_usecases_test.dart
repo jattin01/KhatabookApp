@@ -1,9 +1,9 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/usecases/complete_onboarding_usecase.dart';
-import 'package:apna_business_app/domain/usecases/get_language_usecase.dart';
-import 'package:apna_business_app/domain/usecases/get_theme_mode_usecase.dart';
-import 'package:apna_business_app/domain/usecases/update_language_usecase.dart';
-import 'package:apna_business_app/domain/usecases/update_theme_mode_usecase.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/usecases/complete_onboarding_usecase.dart';
+import 'package:hisabwalla/domain/usecases/get_language_usecase.dart';
+import 'package:hisabwalla/domain/usecases/get_theme_mode_usecase.dart';
+import 'package:hisabwalla/domain/usecases/update_language_usecase.dart';
+import 'package:hisabwalla/domain/usecases/update_theme_mode_usecase.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

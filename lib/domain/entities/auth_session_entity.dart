@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/user_entity.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
 
 /// High-level authentication status used for routing decisions.
 enum AuthStatus {

@@ -1,16 +1,16 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/utils/extensions/date_extension.dart';
-import 'package:apna_business_app/domain/entities/chat_customer_candidate.dart';
-import 'package:apna_business_app/domain/entities/chat_message_entity.dart';
-import 'package:apna_business_app/domain/entities/chat_transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/inventory_entity.dart';
-import 'package:apna_business_app/domain/entities/muril_analysis.dart';
-import 'package:apna_business_app/injection/injection_container.dart';
-import 'package:apna_business_app/presentation/blocs/home/business_assistant_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/inventory/inventory_bloc.dart';
-import 'package:apna_business_app/presentation/screens/home/widgets/transaction_draft_card.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
+import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
+import 'package:hisabwalla/domain/entities/chat_message_entity.dart';
+import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
+import 'package:hisabwalla/domain/entities/inventory_entity.dart';
+import 'package:hisabwalla/injection/injection_container.dart';
+import 'package:hisabwalla/presentation/blocs/home/business_assistant_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/inventory/inventory_bloc.dart';
+import 'package:hisabwalla/presentation/screens/home/widgets/transaction_draft_card.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +32,7 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   bool _isRecording = false;
+  bool _isEditingTransaction = false;
   String? _playingMessageId;
 
   @override
@@ -110,7 +111,8 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
   }
 
   bool _hasClarificationWidget(BusinessAssistantState state) {
-    return state.verifyingCandidate != null ||
+    return state.inventoryActionNeeded.isNotEmpty ||
+        state.verifyingCandidate != null ||
         state.customerCandidates.isNotEmpty ||
         state.pendingTransaction != null;
   }
@@ -184,6 +186,7 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
           return Column(
             children: <Widget>[
               if (_isRecording) const _RecordingBanner(),
+              if (_isEditingTransaction) const _EditingTransactionBanner(),
               Expanded(
                 child: ListView.builder(
                   controller: _scrollController,
@@ -200,6 +203,16 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
                         state.messages.length + (state.isTyping ? 1 : 0);
                     if (_hasClarificationWidget(state) &&
                         index == clarificationIndex) {
+                      // Priority 0: inventory action required — show inline
+                      // add/skip widget before any customer clarification.
+                      if (state.inventoryActionNeeded.isNotEmpty) {
+                        return _InventoryActionWidget(
+                          products: state.inventoryActionNeeded,
+                          pendingTransaction:
+                              state.pendingTransaction ?? const {},
+                        );
+                      }
+
                       // Priority 1: user picked a candidate → show verification
                       if (state.verifyingCandidate != null) {
                         final candidate = state.verifyingCandidate!;
@@ -256,6 +269,8 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
                       onPlayTap: (msg.isAudio || msg.audioUrl != null)
                           ? () => _toggleAudioPlayback(msg)
                           : null,
+                      onEditingChanged: (editing) =>
+                          setState(() => _isEditingTransaction = editing),
                     );
                   },
                 ),
@@ -278,6 +293,34 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+// ── Editing transaction banner ────────────────────────────────────────────────
+
+class _EditingTransactionBanner extends StatelessWidget {
+  const _EditingTransactionBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: Colors.orange.shade50,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.spaceLG,
+        vertical: AppDimensions.spaceSM,
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.circle, size: 8, color: Colors.orange.shade700),
+          const SizedBox(width: AppDimensions.spaceSM),
+          Text(
+            'Editing transaction',
+            style: AppTextStyles.label.copyWith(color: Colors.orange.shade700),
+          ),
+        ],
       ),
     );
   }
@@ -318,16 +361,18 @@ class _ChatBubble extends StatelessWidget {
     required this.message,
     required this.isPlaying,
     this.onPlayTap,
+    this.onEditingChanged,
   });
 
   final ChatMessageEntity message;
   final bool isPlaying;
   final VoidCallback? onPlayTap;
+  final ValueChanged<bool>? onEditingChanged;
 
   @override
   Widget build(BuildContext context) {
     final bool isUser = message.isFromUser;
-    final bool hasTransactions = message.transactions.isNotEmpty;
+    final bool hasDraft = !isUser && message.transactionDraft != null;
     final Color bubbleColor = isUser
         ? AppColors.primary
         : Theme.of(context).colorScheme.surfaceContainerHighest;
@@ -336,72 +381,97 @@ class _ChatBubble extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppDimensions.spaceMD),
-      child: Row(
-        mainAxisAlignment:
-            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (!isUser) ...<Widget>[
-            const CircleAvatar(
-              radius: 16,
-              backgroundColor: AppColors.primaryLight,
-              child: Icon(Icons.smart_toy_outlined,
-                  size: 16, color: AppColors.primary),
-            ),
-            const SizedBox(width: AppDimensions.spaceSM),
-          ],
-          Flexible(
-            child: Column(
-              crossAxisAlignment:
-                  isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-              children: <Widget>[
-                Container(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width *
-                        (hasTransactions ? 0.92 : 0.72),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.spaceMD,
-                    vertical: AppDimensions.spaceSM,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bubbleColor,
-                    borderRadius: BorderRadius.only(
-                      topLeft:
-                          const Radius.circular(AppDimensions.radiusLG),
-                      topRight:
-                          const Radius.circular(AppDimensions.radiusLG),
-                      bottomLeft: Radius.circular(
-                        isUser
-                            ? AppDimensions.radiusLG
-                            : AppDimensions.radiusSM,
+          // Bubble row
+          Row(
+            mainAxisAlignment:
+                isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              if (!isUser) ...<Widget>[
+                const CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.primaryLight,
+                  child: Icon(Icons.smart_toy_outlined,
+                      size: 16, color: AppColors.primary),
+                ),
+                const SizedBox(width: AppDimensions.spaceSM),
+              ],
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: isUser
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.of(context).size.width * 0.72,
                       ),
-                      bottomRight: Radius.circular(
-                        isUser
-                            ? AppDimensions.radiusSM
-                            : AppDimensions.radiusLG,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimensions.spaceMD,
+                        vertical: AppDimensions.spaceSM,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bubbleColor,
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(AppDimensions.radiusLG),
+                          topRight: const Radius.circular(AppDimensions.radiusLG),
+                          bottomLeft: Radius.circular(
+                            isUser ? AppDimensions.radiusLG : AppDimensions.radiusSM,
+                          ),
+                          bottomRight: Radius.circular(
+                            isUser ? AppDimensions.radiusSM : AppDimensions.radiusLG,
+                          ),
+                        ),
+                      ),
+                      child: _BubbleContent(
+                        message: message,
+                        textColor: textColor,
+                        isPlaying: isPlaying,
+                        onPlayTap: onPlayTap,
+                        onEditingChanged: onEditingChanged,
                       ),
                     ),
-                  ),
-                  child: _BubbleContent(
-                    message: message,
-                    textColor: textColor,
-                    isPlaying: isPlaying,
-                    onPlayTap: onPlayTap,
-                  ),
+                    const SizedBox(height: 2),
+                    Text(
+                      message.createdAt.displayTime,
+                      style: AppTextStyles.label.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  message.createdAt.displayTime,
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              if (isUser) const SizedBox(width: AppDimensions.spaceSM),
+            ],
           ),
-          if (isUser) const SizedBox(width: AppDimensions.spaceSM),
+
+          // Full-width draft card rendered below the bubble
+          if (hasDraft)
+            BlocBuilder<BusinessAssistantBloc, BusinessAssistantState>(
+              buildWhen: (prev, curr) =>
+                  prev.pendingTransaction != curr.pendingTransaction,
+              builder: (ctx, state) {
+                final pending = state.pendingTransaction;
+                if (pending == null) return const SizedBox.shrink();
+                final inventoryState = ctx.watch<InventoryBloc>().state;
+                final List<InventoryItemEntity> inventoryItems =
+                    switch (inventoryState) {
+                  InventorySuccess(items: final items) => items,
+                  InventoryActionInProgress(items: final items) => items,
+                  _ => const <InventoryItemEntity>[],
+                };
+                return TransactionDraftCard(
+                  draft: message.transactionDraft!,
+                  pendingTransaction: pending,
+                  inventoryItems: inventoryItems,
+                  onEditingChanged: onEditingChanged,
+                );
+              },
+            ),
         ],
       ),
     );
@@ -414,12 +484,14 @@ class _BubbleContent extends StatelessWidget {
     required this.textColor,
     required this.isPlaying,
     this.onPlayTap,
+    this.onEditingChanged,
   });
 
   final ChatMessageEntity message;
   final Color textColor;
   final bool isPlaying;
   final VoidCallback? onPlayTap;
+  final ValueChanged<bool>? onEditingChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -483,64 +555,44 @@ class _BubbleContent extends StatelessWidget {
           ),
         ],
 
-        // Draft summary card (pre-confirmation)
-        if (isAssistant &&
-            message.transactionDraft != null) ...<Widget>[
-          BlocBuilder<BusinessAssistantBloc, BusinessAssistantState>(
-            buildWhen: (prev, curr) =>
-                prev.pendingTransaction != curr.pendingTransaction,
-            builder: (ctx, state) {
-              final pending = state.pendingTransaction;
-              if (pending == null) return const SizedBox.shrink();
-              // Collect inventory product names for autocomplete
-              final inventoryState = ctx.watch<InventoryBloc>().state;
-              final List<InventoryItemEntity> inventoryItems = switch (inventoryState) {
-                InventorySuccess(items: final items) => items,
-                InventoryActionInProgress(items: final items) => items,
-                _ => const <InventoryItemEntity>[],
-              };
-              return TransactionDraftCard(
-                draft: message.transactionDraft!,
-                pendingTransaction: pending,
-                inventoryItems: inventoryItems,
-              );
-            },
-          ),
-        ],
-
-        // Confidence badge
-        if (isAssistant && message.confidence != null) ...<Widget>[
-          const SizedBox(height: AppDimensions.spaceSM),
-          _ConfidenceBadge(level: message.confidence!),
-        ],
-
-        // MuRIL intent chip
-        if (isAssistant &&
-            message.murilAnalysis != null &&
-            message.murilAnalysis!.intent != 'UNCLEAR') ...<Widget>[
-          const SizedBox(height: AppDimensions.spaceSM),
-          _MurilIntentChip(
-            intent: message.murilAnalysis!.intent,
-            confidence: message.murilAnalysis!.intentConfidence,
-          ),
-        ],
-
-        // MuRIL NER entity chips
-        if (isAssistant &&
-            message.murilAnalysis != null &&
-            message.murilAnalysis!.highConfidenceEntities().isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppDimensions.spaceXS),
-          _MurilEntitiesRow(
-            entities: message.murilAnalysis!.highConfidenceEntities(),
-          ),
-        ],
-
         // Clarification needed
         if (isAssistant &&
             message.clarificationNeeded != null &&
             message.clarificationNeeded!.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppDimensions.spaceSM),
           _ClarificationBanner(text: message.clarificationNeeded!),
+        ],
+
+        // Inventory action needed banner (Bug 3)
+        if (isAssistant &&
+            message.inventoryActionNeeded.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppDimensions.spaceSM),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.spaceSM,
+              vertical: 4,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.orange.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
+              border: Border.all(color: Colors.orange.withOpacity(0.5)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(Icons.inventory_2_outlined,
+                    size: 12, color: Colors.orange.shade700),
+                const SizedBox(width: 4),
+                Text(
+                  'Action needed — check below',
+                  style: AppTextStyles.label.copyWith(
+                    color: Colors.orange.shade700,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
 
         // TTS listen button
@@ -865,36 +917,6 @@ class _ItemRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── Confidence badge ──────────────────────────────────────────────────────────
-
-class _ConfidenceBadge extends StatelessWidget {
-  const _ConfidenceBadge({required this.level});
-
-  final String level;
-
-  @override
-  Widget build(BuildContext context) {
-    final (Color color, String label) = switch (level.toLowerCase()) {
-      'high' => (AppColors.success, 'High confidence'),
-      'medium' => (AppColors.warning, 'Medium confidence'),
-      'low' => (AppColors.error, 'Low confidence'),
-      _ => (AppColors.textSecondary, level),
-    };
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(Icons.circle, size: 7, color: color),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppTextStyles.label.copyWith(color: color, fontSize: 11),
-        ),
-      ],
     );
   }
 }
@@ -1614,115 +1636,6 @@ class _LanguageChip extends StatelessWidget {
   }
 }
 
-// ── MuRIL: Intent chip (inside bubble) ────────────────────────────────────────
-
-class _MurilIntentChip extends StatelessWidget {
-  const _MurilIntentChip({
-    required this.intent,
-    required this.confidence,
-  });
-
-  final String intent;
-  final double confidence;
-
-  static String _label(String intent) => switch (intent) {
-        'ADD_SALE' => 'Sale',
-        'ADD_PAYMENT' => 'Payment',
-        'VIEW_BALANCE' => 'Balance check',
-        'ADD_EXPENSE' => 'Expense',
-        'SEND_REMINDER' => 'Reminder',
-        'VIEW_TRANSACTIONS' => 'Transactions',
-        'ADD_CUSTOMER' => 'New customer',
-        'CANCEL' => 'Cancel',
-        _ => intent,
-      };
-
-  static IconData _icon(String intent) => switch (intent) {
-        'ADD_SALE' => Icons.sell_outlined,
-        'ADD_PAYMENT' => Icons.payments_outlined,
-        'VIEW_BALANCE' => Icons.account_balance_wallet_outlined,
-        'ADD_EXPENSE' => Icons.money_off_outlined,
-        'SEND_REMINDER' => Icons.notifications_outlined,
-        'VIEW_TRANSACTIONS' => Icons.receipt_long_outlined,
-        'ADD_CUSTOMER' => Icons.person_add_outlined,
-        _ => Icons.auto_awesome_outlined,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final pct = (confidence * 100).round();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-        border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(_icon(intent), size: 11, color: AppColors.primary),
-          const SizedBox(width: 3),
-          Text(
-            '${_label(intent)} · $pct%',
-            style: AppTextStyles.label
-                .copyWith(color: AppColors.primary, fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── MuRIL: NER entity chips row (inside bubble) ────────────────────────────────
-
-class _MurilEntitiesRow extends StatelessWidget {
-  const _MurilEntitiesRow({required this.entities});
-
-  final List<MurilEntity> entities;
-
-  static (Color, IconData) _style(String type) => switch (type) {
-        'PERSON' => (AppColors.info, Icons.person_outline),
-        'AMOUNT' => (AppColors.success, Icons.currency_rupee),
-        'PRODUCT' => (AppColors.warning, Icons.inventory_2_outlined),
-        'DATE' => (AppColors.textSecondary, Icons.calendar_today_outlined),
-        'QUANTITY' => (AppColors.textSecondary, Icons.numbers_outlined),
-        _ => (AppColors.textSecondary, Icons.label_outline),
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      children: entities.map((entity) {
-        final (color, icon) = _style(entity.type);
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-            border: Border.all(color: color.withValues(alpha: 0.4)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 10, color: color),
-              const SizedBox(width: 3),
-              Text(
-                entity.value,
-                style: AppTextStyles.label
-                    .copyWith(color: color, fontSize: 10),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
 // ── Quick reply chips ─────────────────────────────────────────────────────────
 
 class _QuickReplyBar extends StatelessWidget {
@@ -1833,6 +1746,396 @@ class _InputBar extends StatelessWidget {
               foregroundColor: Colors.white,
               child: const Icon(Icons.send),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Inventory action widget (Bug 3) ───────────────────────────────────────────
+
+/// Shown below a chat bubble when the backend reports products that were not
+/// found in inventory.  The user can either add each product to inventory
+/// (inline form) or skip it so the transaction can continue.
+class _InventoryActionWidget extends StatefulWidget {
+  const _InventoryActionWidget({
+    required this.products,
+    required this.pendingTransaction,
+  });
+
+  final List<InventoryActionProduct> products;
+  final Map<String, dynamic> pendingTransaction;
+
+  @override
+  State<_InventoryActionWidget> createState() => _InventoryActionWidgetState();
+}
+
+class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
+  /// Index of the product whose "Add" form is currently expanded; null = none.
+  int? _expandedIndex;
+
+  /// One price controller per product index (created lazily).
+  final Map<int, TextEditingController> _priceControllers = {};
+
+  /// Per-product selected unit (pre-filled from the server prefill hint).
+  final Map<int, String?> _selectedUnits = {};
+
+  /// Per-product validation errors.
+  final Map<int, String?> _unitErrors = {};
+  final Map<int, String?> _priceErrors = {};
+
+  static const List<String> _units = [
+    'kg',
+    'litre',
+    'piece',
+    'dozen',
+    'packet',
+    'box',
+    'meter',
+    'g',
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _priceControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  TextEditingController _controller(int index) {
+    return _priceControllers.putIfAbsent(index, () => TextEditingController());
+  }
+
+  /// Returns the prefill unit for [product] if it's a valid entry in [_units].
+  String? _prefillUnit(InventoryActionProduct product) {
+    final hint = product.addButton?.prefill?['unit'];
+    if (hint != null && _units.contains(hint)) return hint;
+    return null;
+  }
+
+  String? _selectedUnit(int index) {
+    if (_selectedUnits.containsKey(index)) return _selectedUnits[index];
+    // Initialise from server prefill on first access
+    final unit = _prefillUnit(widget.products[index]);
+    _selectedUnits[index] = unit;
+    return unit;
+  }
+
+  void _submitAdd(int index) {
+    final product = widget.products[index];
+    final priceText = _controller(index).text.trim();
+    final price = double.tryParse(priceText);
+    final unit = _selectedUnit(index);
+    setState(() {
+      _priceErrors[index] =
+          price == null || price <= 0 ? 'Valid price zaroori hai' : null;
+      _unitErrors[index] =
+          (unit == null || unit.isEmpty) ? 'Unit select karo' : null;
+    });
+    if ((_priceErrors[index] ?? _unitErrors[index]) != null) return;
+    context.read<BusinessAssistantBloc>().add(
+          BusinessAssistantInventoryAdded(
+            productName: product.productName,
+            pricePerUnit: price!,
+            unit: unit!,
+            quantity: 0.0,
+            pendingTransaction: widget.pendingTransaction,
+          ),
+        );
+  }
+
+  void _skipProduct(int index) {
+    final product = widget.products[index];
+    // Use productNameRaw so it matches the item name in pending_transaction.items
+    context.read<BusinessAssistantBloc>().add(
+          BusinessAssistantProductSkipped(
+            productNames: [product.productNameRaw],
+            pendingTransaction: widget.pendingTransaction,
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 48,
+        right: AppDimensions.pagePadding,
+        bottom: AppDimensions.spaceMD,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+          border: Border.all(color: Colors.orange.withOpacity(0.6)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Header
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.spaceMD,
+                vertical: AppDimensions.spaceSM,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(AppDimensions.radiusMD),
+                  topRight: Radius.circular(AppDimensions.radiusMD),
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.inventory_2_outlined,
+                      size: 14, color: Colors.orange.shade700),
+                  const SizedBox(width: AppDimensions.spaceXS),
+                  Text(
+                    widget.products.length == 1
+                        ? (widget.products.first.message.isNotEmpty
+                            ? widget.products.first.message
+                            : 'Product inventory mein nahi mila')
+                        : 'Kuch products inventory mein nahi mile',
+                    style: AppTextStyles.label.copyWith(
+                      color: Colors.orange.shade700,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Per-product rows
+            ...widget.products.asMap().entries.map((entry) {
+              final index = entry.key;
+              final product = entry.value;
+              final isExpanded = _expandedIndex == index;
+
+              return Column(
+                children: <Widget>[
+                  if (index > 0)
+                    const Divider(height: 1, color: AppColors.border),
+                  Padding(
+                    padding: const EdgeInsets.all(AppDimensions.spaceMD),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        // Product name row — show raw user word + normalised name if different
+                        Row(
+                          children: <Widget>[
+                            const Icon(Icons.remove_circle_outline,
+                                size: 14, color: AppColors.error),
+                            const SizedBox(width: AppDimensions.spaceXS),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    product.productNameRaw.isNotEmpty
+                                        ? product.productNameRaw
+                                        : product.productName,
+                                    style: AppTextStyles.body.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  if (product.productNameRaw.toLowerCase() !=
+                                      product.productName.toLowerCase())
+                                    Text(
+                                      'Searching as: ${product.productName}',
+                                      style: AppTextStyles.label.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  if (widget.products.length > 1 &&
+                                      product.message.isNotEmpty)
+                                    Text(
+                                      product.message,
+                                      style: AppTextStyles.label.copyWith(
+                                        color: Colors.orange.shade700,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppDimensions.spaceSM),
+
+                        // Action buttons row
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => _skipProduct(index),
+                                icon: const Icon(Icons.skip_next, size: 14),
+                                label: const Text('Skip karo'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.textSecondary,
+                                  side: const BorderSide(
+                                      color: AppColors.border),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        AppDimensions.radiusMD),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppDimensions.spaceSM),
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () => setState(() {
+                                  _expandedIndex =
+                                      isExpanded ? null : index;
+                                  _priceErrors[index] = null;
+                                  _unitErrors[index] = null;
+                                  // Re-initialise unit from server prefill
+                                  _selectedUnits[index] =
+                                      _prefillUnit(product);
+                                }),
+                                icon: Icon(
+                                  isExpanded
+                                      ? Icons.expand_less
+                                      : Icons.add_circle_outline,
+                                  size: 14,
+                                ),
+                                label: Text(
+                                    isExpanded ? 'Band karo' : 'Add karein'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        AppDimensions.radiusMD),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Inline add form — only visible for the expanded product
+                        if (isExpanded) ...<Widget>[
+                          const SizedBox(height: AppDimensions.spaceMD),
+
+                          // Read-only product name field — shows normalized name
+                          TextField(
+                            enabled: false,
+                            controller: TextEditingController(
+                                text: product.addButton?.prefill?['product_name'] ??
+                                    product.productName),
+                            decoration: InputDecoration(
+                              labelText: 'Product naam',
+                              prefixIcon: const Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 16),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusMD),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppDimensions.spaceMD,
+                                vertical: AppDimensions.spaceSM,
+                              ),
+                              isDense: true,
+                              filled: true,
+                              fillColor: AppColors.surfaceAlt,
+                            ),
+                          ),
+                          const SizedBox(height: AppDimensions.spaceSM),
+
+                          // Price input field
+                          TextField(
+                            controller: _controller(index),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            decoration: InputDecoration(
+                              labelText: 'Sale price (per unit) *',
+                              hintText: 'e.g. 750',
+                              errorText: _priceErrors[index],
+                              prefixIcon: const Icon(Icons.currency_rupee,
+                                  size: 16),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusMD),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppDimensions.spaceMD,
+                                vertical: AppDimensions.spaceSM,
+                              ),
+                              isDense: true,
+                            ),
+                            onChanged: (_) {
+                              if (_priceErrors[index] != null) {
+                                setState(() => _priceErrors[index] = null);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: AppDimensions.spaceSM),
+
+                          // Unit dropdown — pre-filled from server prefill hint
+                          DropdownButtonFormField<String>(
+                            value: _selectedUnit(index),
+                            decoration: InputDecoration(
+                              labelText: 'Unit *',
+                              errorText: _unitErrors[index],
+                              prefixIcon: const Icon(
+                                  Icons.straighten_outlined,
+                                  size: 16),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusMD),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppDimensions.spaceMD,
+                                vertical: AppDimensions.spaceSM,
+                              ),
+                              isDense: true,
+                            ),
+                            items: _units
+                                .map((u) => DropdownMenuItem(
+                                      value: u,
+                                      child: Text(u),
+                                    ))
+                                .toList(),
+                            onChanged: (v) => setState(() {
+                              _selectedUnits[index] = v;
+                              _unitErrors[index] = null;
+                            }),
+                          ),
+                          const SizedBox(height: AppDimensions.spaceMD),
+
+                          // Save & Continue button
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _submitAdd(index),
+                              icon: const Icon(Icons.save_outlined, size: 16),
+                              label: const Text('Save & Continue'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.success,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                      AppDimensions.radiusMD),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            }),
           ],
         ),
       ),

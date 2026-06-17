@@ -1,7 +1,7 @@
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/presentation/widgets/buttons/primary_button.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 

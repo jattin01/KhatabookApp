@@ -1,5 +1,5 @@
-name: apna_business_app
-description: Apna Business App - Business Khata Management
+name: hisabwalla
+description: Hisabwalla - Business Khata Management
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -39,8 +39,12 @@ dependencies:
   # UI
   shimmer: 3.0.0
 
-  # Local notifications — debug OTP display during development
-  flutter_local_notifications: 17.2.3
+  # Firebase — SMS OTP authentication + push notifications + analytics
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  firebase_messaging: ^15.0.0
+  firebase_analytics: ^11.0.0
+  flutter_local_notifications: ^17.2.3
 
   # Audio — voice input and AI response playback
   record: 5.1.2
@@ -55,8 +59,11 @@ dependencies:
   pdf: ^3.11.0
   printing: ^5.13.1
 
+  # File picker — for Excel/CSV import
+  file_picker: ^8.1.2
+
   # Logging
-  talker_flutter: 4.4.0
+  talker_flutter: ^5.1.16
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +76,7 @@ dev_dependencies:
   flutter_lints: 4.0.0
   mocktail: 1.0.4
   bloc_test: 9.1.7
+  flutter_launcher_icons: 0.14.3
 
 dependency_overrides:
   # record_linux 0.7.2 is incompatible with record_platform_interface 1.5.0;
@@ -81,3 +89,11 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#0D5C2E"
+  adaptive_icon_foreground: "assets/icons/app_icon.png"

@@ -1,6 +1,6 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/user_entity.dart';
-import 'package:apna_business_app/presentation/blocs/profile/profile_bloc.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
+import 'package:hisabwalla/presentation/blocs/profile/profile_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';

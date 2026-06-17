@@ -1,11 +1,12 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/core/services/dev_notification_service.dart';
-import 'package:apna_business_app/data/datasources/local/app_local_datasource.dart';
-import 'package:apna_business_app/data/datasources/remote/auth_remote_datasource.dart';
-import 'package:apna_business_app/data/models/user_model.dart';
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
-import 'package:apna_business_app/domain/repositories/auth_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/core/services/firebase_auth_service.dart';
+import 'package:hisabwalla/data/datasources/local/app_local_datasource.dart';
+import 'package:hisabwalla/data/datasources/remote/auth_remote_datasource.dart';
+import 'package:hisabwalla/data/models/user_model.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/domain/repositories/auth_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Authentication repository implementation.
@@ -14,11 +15,14 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
     required AppLocalDataSource localDataSource,
+    required FirebaseAuthService firebaseAuthService,
   })  : _remoteDataSource = remoteDataSource,
-        _localDataSource = localDataSource;
+        _localDataSource = localDataSource,
+        _firebaseAuthService = firebaseAuthService;
 
   final AuthRemoteDataSource _remoteDataSource;
   final AppLocalDataSource _localDataSource;
+  final FirebaseAuthService _firebaseAuthService;
 
   @override
   Future<Either<Failure, AuthSessionEntity>> getCurrentSession() async {
@@ -46,16 +50,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, Unit>> sendOtp({required String phone}) async {
     try {
-      final response = await _remoteDataSource.sendOtp(phone: phone);
-      if (response.debugOtp != null) {
-        // Fire-and-forget — notification failure must never break auth flow.
-        DevNotificationService.instance
-            .showOtp(otp: response.debugOtp!, phone: phone)
-            .ignore();
-      }
+      await _firebaseAuthService.sendOtp('+91$phone');
       return right(unit);
-    } on AppException catch (exception) {
-      return Left(mapExceptionToFailure(exception));
+    } on FirebaseAuthException catch (e) {
+      return Left(ServerFailure(_mapFirebaseError(e)));
     } catch (_) {
       return const Left(UnknownFailure());
     }
@@ -67,9 +65,10 @@ class AuthRepositoryImpl implements AuthRepository {
     required String otp,
   }) async {
     try {
+      final firebaseIdToken = await _firebaseAuthService.verifyOtp(otp);
       final result = await _remoteDataSource.verifyOtp(
         phone: phone,
-        otp: otp,
+        firebaseIdToken: firebaseIdToken,
       );
       final user = UserModel(
         id: result.userId.toString(),
@@ -88,6 +87,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(
         AuthSessionEntity(status: status, user: user.toEntity()),
       );
+    } on FirebaseAuthException catch (e) {
+      return Left(ServerFailure(_mapFirebaseError(e)));
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));
     } catch (_) {
@@ -138,5 +139,20 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (_) {
       return const Left(UnknownFailure());
     }
+  }
+
+  String _mapFirebaseError(FirebaseAuthException e) {
+    return switch (e.code) {
+      'invalid-phone-number' =>
+        'Invalid phone number. Please check and try again.',
+      'quota-exceeded' => 'SMS quota exceeded. Please try again later.',
+      'invalid-verification-code' =>
+        'Incorrect OTP. Please check and try again.',
+      'session-expired' => 'OTP expired. Please request a new one.',
+      'too-many-requests' => 'Too many requests. Please wait and try again.',
+      'network-request-failed' =>
+        'Network error. Please check your connection.',
+      _ => e.message ?? 'Authentication failed. Please try again.',
+    };
   }
 }

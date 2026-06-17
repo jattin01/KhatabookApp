@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "996834772022",
+    "project_id": "hisabwalla",
+    "storage_bucket": "hisabwalla.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996834772022:android:30ce59381114e438518497",
+        "android_client_info": {
+          "package_name": "solutionbowl.hisabwalla"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBu3PwaBptI2dlgPoa4B-37NPXle71nj7Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

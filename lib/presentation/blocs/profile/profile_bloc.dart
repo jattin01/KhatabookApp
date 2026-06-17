@@ -1,7 +1,7 @@
-import 'package:apna_business_app/domain/entities/user_entity.dart';
-import 'package:apna_business_app/domain/usecases/fetch_profile_usecase.dart';
-import 'package:apna_business_app/domain/usecases/get_language_usecase.dart';
-import 'package:apna_business_app/domain/usecases/update_language_usecase.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
+import 'package:hisabwalla/domain/usecases/fetch_profile_usecase.dart';
+import 'package:hisabwalla/domain/usecases/get_language_usecase.dart';
+import 'package:hisabwalla/domain/usecases/update_language_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

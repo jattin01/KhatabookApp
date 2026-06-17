@@ -1,6 +1,7 @@
-import 'package:apna_business_app/domain/entities/chat_customer_candidate.dart';
-import 'package:apna_business_app/domain/entities/chat_transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/muril_analysis.dart';
+import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
+import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
+import 'package:hisabwalla/domain/entities/muril_analysis.dart';
 
 /// DTO for chat response.
 class ChatResponseModel {
@@ -15,6 +16,7 @@ class ChatResponseModel {
     this.pendingTransaction,
     this.murilAnalysis,
     this.transactionDraft,
+    this.inventoryActionNeeded = const [],
   });
 
   final String reply;
@@ -27,10 +29,15 @@ class ChatResponseModel {
   final MurilAnalysis? murilAnalysis;
   final TransactionDraftEntity? transactionDraft;
 
+  /// Products not found in inventory that require user action (Bug 3).
+  final List<InventoryActionProduct> inventoryActionNeeded;
+
   factory ChatResponseModel.fromJson(Map<String, Object?> json) {
     final rawTransactions = json['transactions'] as List<dynamic>? ?? [];
     final rawCandidates = json['customer_candidates'] as List<dynamic>? ?? [];
     final rawDraft = json['transaction_draft'] as Map<String, dynamic>?;
+    final rawInventoryActions =
+        json['inventory_action_needed'] as List<dynamic>? ?? [];
     return ChatResponseModel(
       reply: json['reply'] as String? ?? '',
       audioUrl: json['audio_url'] as String?,
@@ -47,8 +54,28 @@ class ChatResponseModel {
           ? MurilAnalysis.fromJson(
               json['muril_analysis'] as Map<String, dynamic>)
           : null,
-      transactionDraft:
-          rawDraft != null ? _parseDraft(rawDraft) : null,
+      transactionDraft: rawDraft != null ? _parseDraft(rawDraft) : null,
+      inventoryActionNeeded: rawInventoryActions
+          .whereType<Map<String, dynamic>>()
+          .map((e) {
+            final rawButtons = e['buttons'] as List<dynamic>? ?? [];
+            return InventoryActionProduct(
+              productName: e['product_name'] as String? ?? '',
+              productNameRaw: e['product_name_raw'] as String? ?? '',
+              action: e['action'] as String? ?? 'PRODUCT_NOT_FOUND',
+              message: e['message'] as String? ?? '',
+              buttons: rawButtons
+                  .whereType<Map<String, dynamic>>()
+                  .map((b) => InventoryActionButton(
+                        id: b['id'] as String? ?? '',
+                        label: b['label'] as String? ?? '',
+                        style: b['style'] as String? ?? 'secondary',
+                        prefill: b['prefill'] as Map<String, dynamic>?,
+                      ))
+                  .toList(),
+            );
+          })
+          .toList(),
     );
   }
 

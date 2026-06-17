@@ -1,8 +1,9 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/network/dio_client.dart';
-import 'package:apna_business_app/core/utils/nlp_preprocessor.dart';
-import 'package:apna_business_app/data/datasources/remote/transcription_remote_datasource.dart';
-import 'package:apna_business_app/data/models/chat_response_model.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/core/utils/nlp_preprocessor.dart';
+import 'package:hisabwalla/data/datasources/remote/transcription_remote_datasource.dart';
+import 'package:hisabwalla/data/models/chat_response_model.dart';
 import 'package:dio/dio.dart';
 
 /// Remote datasource for chat operations.
@@ -24,7 +25,7 @@ class ChatRemoteDataSource {
   Future<ChatResponseModel> sendMessage({required String message}) async {
     try {
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/chat/',
+        ApiEndpoints.chat,
         data: NlpPreprocessor.buildPayload(message),
       );
       return _parseResponse(response.data);
@@ -61,7 +62,7 @@ class ChatRemoteDataSource {
         body['customer_phone'] = customerPhone;
       }
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/chat/confirm-customer/',
+        ApiEndpoints.chatConfirmCustomer,
         data: body,
       );
       return _parseResponse(response.data);
@@ -85,8 +86,54 @@ class ChatRemoteDataSource {
         if (customerPhone != null) 'customer_phone': customerPhone,
       };
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/chat/confirm-transaction/',
+        ApiEndpoints.chatConfirmTransaction,
         data: body,
+      );
+      return _parseResponse(response.data);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// Adds a product to the inventory catalog and continues the pending
+  /// transaction (Bug 3 — inline inventory add).
+  Future<ChatResponseModel> addToInventory({
+    required String productName,
+    required double pricePerUnit,
+    required String unit,
+    required double quantity,
+    required Map<String, dynamic> pendingTransaction,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.chatAddToInventory,
+        data: {
+          'product_name': productName,
+          'price_per_unit': pricePerUnit,
+          'unit': unit,
+          'quantity': quantity,
+          'pending_transaction': pendingTransaction,
+        },
+      );
+      return _parseResponse(response.data);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// Skips one or more not-found products and continues the pending transaction
+  /// (Bug 3 — inline inventory skip).
+  Future<ChatResponseModel> skipProduct({
+    required List<String> productNames,
+    required Map<String, dynamic> pendingTransaction,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.chatSkipProduct,
+        data: {
+          'product_names': productNames,
+          'pending_transaction': pendingTransaction,
+        },
       );
       return _parseResponse(response.data);
     } on DioException catch (e) {

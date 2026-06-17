@@ -1,9 +1,9 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/core/utils/reminder_message_builder.dart';
-import 'package:apna_business_app/core/utils/extensions/string_extension.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/presentation/blocs/transaction/payment_reminder_cubit.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/core/utils/reminder_message_builder.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/presentation/blocs/transaction/payment_reminder_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

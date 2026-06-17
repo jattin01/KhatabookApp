@@ -1,8 +1,9 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/network/dio_client.dart';
-import 'package:apna_business_app/data/models/reminder_overview_model.dart';
-import 'package:apna_business_app/data/models/reminder_send_result_model.dart';
-import 'package:apna_business_app/data/models/reminder_settings_model.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/data/models/reminder_overview_model.dart';
+import 'package:hisabwalla/data/models/reminder_send_result_model.dart';
+import 'package:hisabwalla/data/models/reminder_settings_model.dart';
 import 'package:dio/dio.dart';
 
 /// Remote datasource for WhatsApp reminders.
@@ -16,7 +17,7 @@ class ReminderRemoteDataSource {
   Future<ReminderOverviewModel> fetchReminders() async {
     try {
       final response = await _dioClient.dio.get<Map<String, dynamic>>(
-        '/api/v1/reminders/',
+        ApiEndpoints.reminders,
       );
       return ReminderOverviewModel.fromJson(
         response.data ?? <String, dynamic>{},
@@ -32,7 +33,7 @@ class ReminderRemoteDataSource {
   }) async {
     try {
       final response = await _dioClient.dio.patch<Map<String, dynamic>>(
-        '/api/v1/reminders/settings',
+        ApiEndpoints.reminderSettings,
         data: <String, dynamic>{'whatsapp_auto_enabled': enabled},
       );
       return ReminderSettingsModel.fromJson(
@@ -50,7 +51,7 @@ class ReminderRemoteDataSource {
   }) async {
     try {
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/reminders/$customerId/send-whatsapp',
+        ApiEndpoints.sendWhatsappReminder(int.parse(customerId)),
         data: <String, dynamic>{'message': message},
       );
       return ReminderSendResultModel.fromJson(

@@ -1,6 +1,6 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/data/datasources/remote/detail_remote_datasource.dart';
-import 'package:apna_business_app/domain/entities/invoice_entity.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/data/datasources/remote/detail_remote_datasource.dart';
+import 'package:hisabwalla/domain/entities/invoice_entity.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

@@ -1,5 +1,5 @@
-import 'package:apna_business_app/data/models/reminder_model.dart';
-import 'package:apna_business_app/domain/entities/reminder_overview_entity.dart';
+import 'package:hisabwalla/data/models/reminder_model.dart';
+import 'package:hisabwalla/domain/entities/reminder_overview_entity.dart';
 
 /// API payload for the reminder list screen.
 class ReminderOverviewModel {

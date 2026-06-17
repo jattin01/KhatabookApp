@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/reminder_settings_entity.dart';
+import 'package:hisabwalla/domain/entities/reminder_settings_entity.dart';
 
 /// Response model for reminder settings updates.
 class ReminderSettingsModel {

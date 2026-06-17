@@ -1,5 +1,6 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/network/dio_client.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
 import 'package:dio/dio.dart';
 
 /// Calls the backend ElevenLabs Speech-to-Text endpoint to transcribe audio.
@@ -19,7 +20,7 @@ class TranscriptionRemoteDataSource {
       });
 
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/chat/transcribe/',
+        ApiEndpoints.chatTranscribe,
         data: formData,
       );
 

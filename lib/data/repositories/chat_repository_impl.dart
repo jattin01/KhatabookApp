@@ -1,7 +1,7 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/datasources/remote/chat_remote_datasource.dart';
-import 'package:apna_business_app/domain/repositories/chat_repository.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/datasources/remote/chat_remote_datasource.dart';
+import 'package:hisabwalla/domain/repositories/chat_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Implementation of [ChatRepository].
@@ -85,6 +85,48 @@ class ChatRepositoryImpl implements ChatRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, ChatResult>> addToInventory({
+    required String productName,
+    required double pricePerUnit,
+    required String unit,
+    required double quantity,
+    required Map<String, dynamic> pendingTransaction,
+  }) async {
+    try {
+      final response = await _chatRemoteDataSource.addToInventory(
+        productName: productName,
+        pricePerUnit: pricePerUnit,
+        unit: unit,
+        quantity: quantity,
+        pendingTransaction: pendingTransaction,
+      );
+      return Right(_toResult(response));
+    } on AppException catch (e) {
+      return Left(mapExceptionToFailure(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ChatResult>> skipProduct({
+    required List<String> productNames,
+    required Map<String, dynamic> pendingTransaction,
+  }) async {
+    try {
+      final response = await _chatRemoteDataSource.skipProduct(
+        productNames: productNames,
+        pendingTransaction: pendingTransaction,
+      );
+      return Right(_toResult(response));
+    } on AppException catch (e) {
+      return Left(mapExceptionToFailure(e));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
   ChatResult _toResult(dynamic response) => (
         reply: response.reply as String,
         audioUrl: response.audioUrl as String?,
@@ -96,5 +138,6 @@ class ChatRepositoryImpl implements ChatRepository {
             response.pendingTransaction as Map<String, dynamic>?,
         murilAnalysis: response.murilAnalysis,
         transactionDraft: response.transactionDraft,
+        inventoryActionNeeded: response.inventoryActionNeeded,
       );
 }

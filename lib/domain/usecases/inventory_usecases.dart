@@ -1,6 +1,6 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/inventory_entity.dart';
-import 'package:apna_business_app/domain/repositories/inventory_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/inventory_entity.dart';
+import 'package:hisabwalla/domain/repositories/inventory_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Fetches the full inventory list.

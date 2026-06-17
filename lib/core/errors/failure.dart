@@ -1,4 +1,4 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
 import 'package:equatable/equatable.dart';
 
 /// Base failure exposed to the domain and presentation layers.

@@ -1,5 +1,5 @@
-import 'package:apna_business_app/domain/entities/detail_entity.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/detail_entity.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'detail_model.freezed.dart';

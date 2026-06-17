@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/storage/local_storage.dart';
-import 'package:apna_business_app/core/utils/logger.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/storage/local_storage.dart';
+import 'package:hisabwalla/core/utils/logger.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 

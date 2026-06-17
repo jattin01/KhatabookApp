@@ -1,7 +1,8 @@
-import 'package:apna_business_app/core/network/dio_client.dart';
-import 'package:apna_business_app/data/models/detail_model.dart';
-import 'package:apna_business_app/domain/entities/invoice_entity.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/data/models/detail_model.dart';
+import 'package:hisabwalla/domain/entities/invoice_entity.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
 import 'package:dio/dio.dart';
 
 /// Remote datasource for transaction detail.
@@ -15,7 +16,7 @@ class DetailRemoteDataSource {
   Future<DetailModel> fetchDetail(String id) async {
     try {
       final response = await _dioClient.dio.get<Map<String, dynamic>>(
-        '/api/v1/home/transactions/$id',
+        ApiEndpoints.transactionById(int.parse(id)),
       );
       final data = response.data ?? <String, dynamic>{};
       final String rawType = (data['type'] as String? ?? 'sale').toLowerCase();
@@ -45,7 +46,7 @@ class DetailRemoteDataSource {
   Future<InvoiceEntity> fetchInvoice(String id) async {
     try {
       final response = await _dioClient.dio.get<Map<String, dynamic>>(
-        '/api/v1/home/transactions/$id',
+        ApiEndpoints.transactionById(int.parse(id)),
       );
       final data = response.data ?? <String, dynamic>{};
 

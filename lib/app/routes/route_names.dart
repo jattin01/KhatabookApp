@@ -14,5 +14,6 @@ abstract final class RouteNames {
   static const String businessAssistant = '/business-assistant';
   static const String detail = '/detail';
   static const String inventory = '/inventory';
+  static const String notifications = '/notifications';
   static const String notFound = '/404';
 }

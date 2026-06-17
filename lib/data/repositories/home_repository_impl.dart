@@ -1,13 +1,13 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/datasources/remote/home_remote_datasource.dart';
-import 'package:apna_business_app/data/models/customer_model.dart';
-import 'package:apna_business_app/data/models/home_feed_model.dart';
-import 'package:apna_business_app/data/models/transaction_model.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/user_entity.dart';
-import 'package:apna_business_app/domain/repositories/home_repository.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/datasources/remote/home_remote_datasource.dart';
+import 'package:hisabwalla/data/models/customer_model.dart';
+import 'package:hisabwalla/data/models/home_feed_model.dart';
+import 'package:hisabwalla/data/models/transaction_model.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
+import 'package:hisabwalla/domain/repositories/home_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Home repository implementation.

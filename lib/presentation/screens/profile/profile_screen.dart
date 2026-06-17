@@ -1,63 +1,20 @@
-import 'package:apna_business_app/app/routes/route_names.dart';
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/core/utils/extensions/string_extension.dart';
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
-import 'package:apna_business_app/presentation/blocs/auth/auth_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/profile/profile_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/theme/theme_bloc.dart';
-import 'package:apna_business_app/presentation/screens/profile/widgets/profile_loading_view.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/branded_error_view.dart';
+import 'package:hisabwalla/app/routes/route_names.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/domain/entities/user_entity.dart';
+import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/profile/profile_bloc.dart';
+import 'package:hisabwalla/presentation/screens/profile/widgets/profile_loading_view.dart';
+import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Full profile and settings screen.
-class ProfileScreen extends StatefulWidget {
-  /// Creates the profile screen.
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  final ValueNotifier<bool> _notificationsEnabled = ValueNotifier<bool>(true);
-
-  @override
-  void dispose() {
-    _notificationsEnabled.dispose();
-    super.dispose();
-  }
-
-  Future<void> _selectLanguage() async {
-    final String? selectedLanguage = await showModalBottomSheet<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                title: const Text('Hindi'),
-                onTap: () => Navigator.pop(context, AppConstants.langHindi),
-              ),
-              ListTile(
-                title: const Text('English'),
-                onTap: () => Navigator.pop(context, AppConstants.langEnglish),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-
-    if (selectedLanguage != null && mounted) {
-      context.read<ProfileBloc>().add(ProfileLanguageChanged(selectedLanguage));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,11 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onRetry: () =>
                       context.read<ProfileBloc>().add(const ProfileStarted()),
                 ),
-              ProfileSuccess() => _ProfileContent(
-                  state: state,
-                  notificationsEnabled: _notificationsEnabled,
-                  onLanguageTap: _selectLanguage,
-                ),
+              ProfileSuccess() => _ProfileContent(state: state),
               _ => const SizedBox.shrink(),
             };
           },
@@ -107,129 +60,431 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _ProfileContent extends StatelessWidget {
-  const _ProfileContent({
-    required this.state,
-    required this.notificationsEnabled,
-    required this.onLanguageTap,
-  });
+  const _ProfileContent({required this.state});
 
   final ProfileSuccess state;
-  final ValueNotifier<bool> notificationsEnabled;
-  final VoidCallback onLanguageTap;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    final UserEntity user = state.user;
+    return ListView(
       padding: const EdgeInsets.all(AppDimensions.pagePadding),
-      itemCount: 5,
-      itemBuilder: (BuildContext context, int index) {
-        if (index == 0) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppDimensions.spaceLG),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: AppDimensions.avatarLG,
-                    height: AppDimensions.avatarLG,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusFull,
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        state.user.name.initials,
-                        style: AppTextStyles.headline.copyWith(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.spaceLG),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(state.user.name, style: AppTextStyles.headline),
-                        const SizedBox(height: AppDimensions.spaceXS),
-                        Text(state.user.email, style: AppTextStyles.bodyMuted),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+      children: <Widget>[
+        _ProfileCard(user: user),
+        const SizedBox(height: AppDimensions.spaceLG),
+        const _SectionLabel(label: 'Business'),
+        _SettingsGroup(
+          items: <_SettingsTile>[
+            _SettingsTile(
+              icon: Icons.store_outlined,
+              label: 'My Business',
+              subtitle: (user.businessName?.isNotEmpty ?? false)
+                  ? user.businessName
+                  : 'View business details',
+              onTap: () => _showBusinessSheet(context, user),
             ),
-          );
-        }
-
-        if (index == 1) {
-          return Card(
-            margin: const EdgeInsets.only(top: AppDimensions.spaceMD),
-            child: ValueListenableBuilder<bool>(
-              valueListenable: notificationsEnabled,
-              builder: (BuildContext context, bool enabled, _) {
-                return SwitchListTile(
-                  value: enabled,
-                  title: const Text('Notifications'),
-                  subtitle: const Text('Reminder and payment alerts'),
-                  onChanged: (bool value) => notificationsEnabled.value = value,
+            _SettingsTile(
+              icon: Icons.inventory_2_outlined,
+              label: 'Inventory',
+              subtitle: 'Manage your products & stock',
+              onTap: () => context.push(RouteNames.inventory),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.spaceLG),
+        const _SectionLabel(label: 'App'),
+        _SettingsGroup(
+          items: <_SettingsTile>[
+            _SettingsTile(
+              icon: Icons.notifications_outlined,
+              label: 'Notifications',
+              subtitle: 'View all your alerts',
+              onTap: () => context.push(RouteNames.notifications),
+            ),
+            _SettingsTile(
+              icon: Icons.alarm_outlined,
+              label: 'Payment Reminders',
+              subtitle: 'Send reminders to customers',
+              onTap: () => context.push(RouteNames.reminders),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.spaceLG),
+        const _SectionLabel(label: 'Support'),
+        _SettingsGroup(
+          items: <_SettingsTile>[
+            _SettingsTile(
+              icon: Icons.help_outline,
+              label: 'Help & Support',
+              subtitle: 'FAQs and contact us',
+              onTap: () => _showContactDialog(context),
+            ),
+            _SettingsTile(
+              icon: Icons.share_outlined,
+              label: 'Share App',
+              subtitle: 'Refer Hisabwalla to friends',
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sharing coming soon!')),
                 );
               },
             ),
-          );
-        }
-
-        if (index == 2) {
-          return Card(
-            margin: const EdgeInsets.only(top: AppDimensions.spaceMD),
-            child: BlocBuilder<ThemeBloc, ThemeState>(
-              buildWhen: (ThemeState previous, ThemeState current) =>
-                  previous.themeMode != current.themeMode,
-              builder: (BuildContext context, ThemeState themeState) {
-                return SwitchListTile(
-                  value: themeState.themeMode == ThemeMode.dark,
-                  title: const Text('Dark Theme'),
-                  subtitle: const Text('Persist across restarts'),
-                  onChanged: (_) {
-                    context.read<ThemeBloc>().add(const ThemeToggled());
-                  },
-                );
-              },
+            _SettingsTile(
+              icon: Icons.star_rate_outlined,
+              label: 'Rate Us',
+              subtitle: 'Love the app? Rate us on the store',
+              onTap: () {},
             ),
-          );
-        }
-
-        if (index == 3) {
-          return Card(
-            margin: const EdgeInsets.only(top: AppDimensions.spaceMD),
-            child: ListTile(
-              leading: const Icon(Icons.language_outlined),
-              title: const Text('Language'),
-              subtitle: Text(
-                state.languageCode == AppConstants.langHindi ? 'Hindi' : 'English',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onLanguageTap,
+            _SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              label: 'Privacy Policy',
+              subtitle: 'How we handle your data',
+              onTap: () {},
             ),
-          );
-        }
-
-        return Card(
-          margin: const EdgeInsets.only(top: AppDimensions.spaceMD),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.spaceLG),
+        Card(
           child: ListTile(
             leading: const Icon(Icons.logout, color: AppColors.error),
             title: const Text(
               'Logout',
               style: TextStyle(color: AppColors.error),
             ),
-            onTap: () {
+            onTap: () => _confirmLogout(context),
+          ),
+        ),
+        const SizedBox(height: AppDimensions.spaceLG),
+      ],
+    );
+  }
+
+  void _showBusinessSheet(BuildContext context, UserEntity user) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _BusinessDetailsSheet(user: user),
+    );
+  }
+
+  void _showContactDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Help & Support'),
+        content: const Text('For help, contact us at:\nsupport@hisabwalla.com'),
+        actions: <TextButton>[
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
               context.read<AuthBloc>().add(const AuthLogoutRequested());
             },
+            child: const Text(
+              'Logout',
+              style: TextStyle(color: AppColors.error),
+            ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+}
+
+// ── Business details bottom sheet ────────────────────────────────────────────
+
+class _BusinessDetailsSheet extends StatelessWidget {
+  const _BusinessDetailsSheet({required this.user});
+
+  final UserEntity user;
+
+  @override
+  Widget build(BuildContext context) {
+    final String shopLabel = _shopTypeLabel(user.shopType);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppDimensions.pagePadding,
+        AppDimensions.spaceLG,
+        AppDimensions.pagePadding,
+        MediaQuery.of(context).viewInsets.bottom + AppDimensions.spaceLG,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Header
+          Row(
+            children: <Widget>[
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                ),
+                child: const Icon(Icons.store, color: AppColors.primary, size: 28),
+              ),
+              const SizedBox(width: AppDimensions.spaceMD),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      user.businessName?.isNotEmpty == true
+                          ? user.businessName!
+                          : 'My Business',
+                      style: AppTextStyles.headline,
+                    ),
+                    if (shopLabel.isNotEmpty)
+                      Text(shopLabel, style: AppTextStyles.bodyMuted),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.spaceLG),
+          const Divider(),
+          const SizedBox(height: AppDimensions.spaceMD),
+          // Detail rows
+          _DetailRow(
+            icon: Icons.person_outline,
+            label: 'Owner',
+            value: user.name.isNotEmpty ? user.name : '—',
+          ),
+          if (user.phone?.isNotEmpty == true)
+            _DetailRow(
+              icon: Icons.phone_outlined,
+              label: 'Phone',
+              value: user.phone!,
+            ),
+          if (user.email.isNotEmpty)
+            _DetailRow(
+              icon: Icons.email_outlined,
+              label: 'Email',
+              value: user.email,
+            ),
+          if (user.businessLocation?.isNotEmpty == true)
+            _DetailRow(
+              icon: Icons.location_on_outlined,
+              label: 'Location',
+              value: user.businessLocation!,
+            ),
+          _DetailRow(
+            icon: Icons.chat_outlined,
+            label: 'WhatsApp Reminders',
+            value: user.whatsappRemindersEnabled ? 'Enabled' : 'Disabled',
+            valueColor: user.whatsappRemindersEnabled
+                ? Colors.green
+                : AppColors.textMuted,
+          ),
+          const SizedBox(height: AppDimensions.spaceMD),
+        ],
+      ),
+    );
+  }
+
+  String _shopTypeLabel(String? shopType) {
+    if (shopType == null || shopType.isEmpty) return '';
+    return switch (shopType.toLowerCase()) {
+      'general' => 'General Store',
+      'grocery' => 'Grocery Shop',
+      'pharmacy' => 'Pharmacy',
+      'electronics' => 'Electronics',
+      'clothing' => 'Clothing Store',
+      'hardware' => 'Hardware Shop',
+      'restaurant' => 'Restaurant',
+      _ => shopType[0].toUpperCase() + shopType.substring(1),
+    };
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppDimensions.spaceMD),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(icon, size: 20, color: AppColors.textMuted),
+          const SizedBox(width: AppDimensions.spaceMD),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(label, style: AppTextStyles.bodyMuted),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: AppTextStyles.body.copyWith(color: valueColor),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Shared layout widgets ────────────────────────────────────────────────────
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.user});
+
+  final UserEntity user;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimensions.spaceLG),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: AppDimensions.avatarLG,
+              height: AppDimensions.avatarLG,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius:
+                    BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              child: Center(
+                child: Text(
+                  user.name.initials,
+                  style: AppTextStyles.headline.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppDimensions.spaceLG),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(user.name, style: AppTextStyles.headline),
+                  if (user.phone?.isNotEmpty == true) ...<Widget>[
+                    const SizedBox(height: AppDimensions.spaceXS),
+                    Text(user.phone!, style: AppTextStyles.bodyMuted),
+                  ] else if (user.email.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: AppDimensions.spaceXS),
+                    Text(user.email, style: AppTextStyles.bodyMuted),
+                  ],
+                  if (user.businessName?.isNotEmpty == true) ...<Widget>[
+                    const SizedBox(height: AppDimensions.spaceXS),
+                    Text(user.businessName!, style: AppTextStyles.bodyMuted),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: AppDimensions.spaceXS,
+        bottom: AppDimensions.spaceXS,
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: AppTextStyles.bodyMuted.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.items});
+
+  final List<_SettingsTile> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < items.length; i++) ...<Widget>[
+            items[i],
+            if (i < items.length - 1)
+              const Divider(height: 1, indent: 56),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: AppColors.primary),
+      title: Text(label),
+      subtitle: subtitle != null ? Text(subtitle!) : null,
+      trailing: const Icon(Icons.chevron_right, size: 20),
+      onTap: onTap,
     );
   }
 }

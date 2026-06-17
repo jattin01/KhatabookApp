@@ -1,26 +1,27 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/domain/entities/chat_transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/inventory_entity.dart';
-import 'package:apna_business_app/presentation/blocs/home/business_assistant_bloc.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_entity.dart';
+import 'package:hisabwalla/presentation/blocs/home/business_assistant_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Summary card shown before a sale transaction is confirmed.
-/// Supports inline editing of quantities, rates, and amounts.
+/// Supports inline editing of quantities, rates, amounts, and customer name.
 class TransactionDraftCard extends StatefulWidget {
   const TransactionDraftCard({
     super.key,
     required this.draft,
     required this.pendingTransaction,
     this.inventoryItems = const <InventoryItemEntity>[],
+    this.onEditingChanged,
   });
 
   final TransactionDraftEntity draft;
   final Map<String, dynamic> pendingTransaction;
-  /// Inventory items used for autocomplete — matches by product name AND category.
   final List<InventoryItemEntity> inventoryItems;
+  final ValueChanged<bool>? onEditingChanged;
 
   @override
   State<TransactionDraftCard> createState() => _TransactionDraftCardState();
@@ -31,10 +32,16 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   late TransactionDraftEntity _draft;
   bool _isEditing = false;
 
-  // Edit controllers — one per item (name + qty + rate) + top-level amount_paid
+  void _setEditing(bool value) {
+    setState(() => _isEditing = value);
+    widget.onEditingChanged?.call(value);
+  }
+
+  late TextEditingController _customerNameCtrl;
   late List<TextEditingController> _nameControllers;
   late List<TextEditingController> _qtyControllers;
   late List<TextEditingController> _rateControllers;
+  late List<String?> _itemUnits;
   late TextEditingController _amountPaidCtrl;
 
   @override
@@ -43,67 +50,120 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
     _tx = Map<String, dynamic>.from(widget.pendingTransaction);
     _draft = widget.draft;
     _initControllers();
+    _amountPaidCtrl.addListener(() => setState(() {}));
   }
 
   void _initControllers() {
-    _nameControllers = _draft.items
-        .map((i) => TextEditingController(text: i.name))
-        .toList();
+    _customerNameCtrl = TextEditingController(text: _draft.customerName ?? '');
+    _nameControllers =
+        _draft.items.map((i) => TextEditingController(text: i.name)).toList();
     _qtyControllers = _draft.items
         .map((i) => TextEditingController(text: i.quantity?.toString() ?? ''))
         .toList();
     _rateControllers = _draft.items
-        .map((i) => TextEditingController(text: i.ratePerUnit?.toStringAsFixed(0) ?? ''))
+        .map((i) =>
+            TextEditingController(text: i.ratePerUnit?.toStringAsFixed(0) ?? ''))
         .toList();
-    _amountPaidCtrl = TextEditingController(
-        text: _draft.amountPaid.toStringAsFixed(0));
+    _itemUnits = _draft.items.map((i) => i.unit).toList();
+    _amountPaidCtrl =
+        TextEditingController(text: _draft.amountPaid.toStringAsFixed(0));
   }
 
   @override
   void dispose() {
-    for (final c in _nameControllers) {
-      c.dispose();
-    }
-    for (final c in _qtyControllers) {
-      c.dispose();
-    }
-    for (final c in _rateControllers) {
-      c.dispose();
-    }
+    _customerNameCtrl.dispose();
+    for (final c in _nameControllers) c.dispose();
+    for (final c in _qtyControllers) c.dispose();
+    for (final c in _rateControllers) c.dispose();
     _amountPaidCtrl.dispose();
     super.dispose();
   }
 
+  void _addItem() {
+    setState(() {
+      _nameControllers.add(TextEditingController());
+      _qtyControllers.add(TextEditingController());
+      _rateControllers.add(TextEditingController());
+      _itemUnits.add(null);
+      _draft = TransactionDraftEntity(
+        type: _draft.type,
+        customerName: _draft.customerName,
+        items: [
+          ..._draft.items,
+          const TransactionDraftItemEntity(name: '', subtotal: 0.0),
+        ],
+        totalAmount: _draft.totalAmount,
+        amountPaid: _draft.amountPaid,
+        pendingAmount: _draft.pendingAmount,
+        isCredit: _draft.isCredit,
+        note: _draft.note,
+      );
+    });
+    widget.onEditingChanged?.call(true);
+  }
+
+  void _deleteItem(int index) {
+    setState(() {
+      _nameControllers[index].dispose();
+      _qtyControllers[index].dispose();
+      _rateControllers[index].dispose();
+      _nameControllers.removeAt(index);
+      _qtyControllers.removeAt(index);
+      _rateControllers.removeAt(index);
+      _itemUnits.removeAt(index);
+      final newItems = [..._draft.items]..removeAt(index);
+      _draft = TransactionDraftEntity(
+        type: _draft.type,
+        customerName: _draft.customerName,
+        items: newItems,
+        totalAmount: _draft.totalAmount,
+        amountPaid: _draft.amountPaid,
+        pendingAmount: _draft.pendingAmount,
+        isCredit: _draft.isCredit,
+        note: _draft.note,
+      );
+    });
+  }
+
   void _applyEdits() {
+    final String customerName = _customerNameCtrl.text.trim().isNotEmpty
+        ? _customerNameCtrl.text.trim()
+        : _draft.customerName ?? '';
+
     final List<Map<String, dynamic>> updatedItems = [];
     for (int i = 0; i < _draft.items.length; i++) {
       final item = _draft.items[i];
       final String name = _nameControllers[i].text.trim().isNotEmpty
           ? _nameControllers[i].text.trim()
           : item.name;
-      final double qty = double.tryParse(_qtyControllers[i].text) ?? (item.quantity ?? 0);
-      final double rate = double.tryParse(_rateControllers[i].text) ?? (item.ratePerUnit ?? 0);
+      final double qty =
+          double.tryParse(_qtyControllers[i].text) ?? (item.quantity ?? 0);
+      final double rate =
+          double.tryParse(_rateControllers[i].text) ?? (item.ratePerUnit ?? 0);
       final double subtotal = qty * rate;
-      // If name was edited, price is now user-provided
       final String priceSource =
-          name.toLowerCase() != item.name.toLowerCase() ? 'user' : item.priceSource ?? 'user';
+          name.toLowerCase() != item.name.toLowerCase()
+              ? 'user'
+              : item.priceSource ?? 'user';
       updatedItems.add({
         'name': name,
         'quantity': qty,
-        'unit': item.unit,
+        'unit': _itemUnits[i] ?? item.unit,
         'rate_per_unit': rate,
         'price_source': priceSource,
         'subtotal': subtotal,
       });
     }
 
-    final double total = updatedItems.fold(0.0, (s, i) => s + (i['subtotal'] as double));
-    final double paid = double.tryParse(_amountPaidCtrl.text) ?? _draft.amountPaid;
+    final double total =
+        updatedItems.fold(0.0, (s, i) => s + (i['subtotal'] as double));
+    final double paid =
+        double.tryParse(_amountPaidCtrl.text) ?? _draft.amountPaid;
     final double pending = (total - paid).clamp(0.0, double.infinity);
 
     final updatedDraft = TransactionDraftEntity(
       type: _draft.type,
-      customerName: _draft.customerName,
+      customerName: customerName,
       items: updatedItems
           .map((i) => TransactionDraftItemEntity(
                 name: i['name'] as String,
@@ -121,9 +181,9 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
       note: _draft.note,
     );
 
-    // Update the pending_transaction dict with edited values
     _tx = {
       ..._tx,
+      'customer_name': customerName,
       'items': updatedItems,
       'total_amount': total,
       'amount_paid': paid,
@@ -132,10 +192,8 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
       'calculated_total': total,
     };
 
-    setState(() {
-      _draft = updatedDraft;
-      _isEditing = false;
-    });
+    setState(() => _draft = updatedDraft);
+    _setEditing(false);
   }
 
   void _confirm() {
@@ -145,18 +203,53 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   }
 
   void _cancel() {
-    context.read<BusinessAssistantBloc>().add(const BusinessAssistantDraftCancelled());
+    context
+        .read<BusinessAssistantBloc>()
+        .add(const BusinessAssistantDraftCancelled());
+  }
+
+  double _liveTotal() {
+    double total = 0;
+    for (int i = 0; i < _nameControllers.length; i++) {
+      final double qty = double.tryParse(_qtyControllers[i].text) ?? 0;
+      final double rate = double.tryParse(_rateControllers[i].text) ?? 0;
+      total += qty * rate;
+    }
+    return total;
+  }
+
+  List<Widget> _buildLiveSummaryRows() {
+    final double total = _liveTotal();
+    final double paid = double.tryParse(_amountPaidCtrl.text) ?? 0;
+    final double pending = (total - paid).clamp(0.0, double.infinity);
+    return <Widget>[
+      _SummaryRow(label: 'Total Amount', value: total),
+      const SizedBox(height: AppDimensions.spaceXS),
+      _SummaryRow(
+        label: 'Amount Paid',
+        value: paid,
+        valueColor: AppColors.success,
+      ),
+      if (pending > 0) ...<Widget>[
+        const SizedBox(height: AppDimensions.spaceXS),
+        _SummaryRow(
+          label: 'Pending (Baaki)',
+          value: pending,
+          valueColor: AppColors.warning,
+          bold: true,
+        ),
+      ],
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: AppDimensions.spaceMD),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.primary, width: 1.5),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLG),
-        boxShadow: [
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.primary, width: 1.5),
+            borderRadius: BorderRadius.circular(AppDimensions.radiusLG),
+            boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.08),
             blurRadius: 8,
@@ -167,370 +260,636 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.spaceLG,
-              vertical: AppDimensions.spaceMD,
+          _buildHeader(),
+          _isEditing ? _buildEditBody() : _buildViewBody(),
+          _buildActions(),
+        ],
+      ),
+    );
+  }
+
+  // ── Header (same for both modes) ─────────────────────────────────────────────
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.spaceLG,
+        vertical: AppDimensions.spaceMD,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimensions.radiusLG - 1),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.auto_awesome_outlined,
+              color: AppColors.primary, size: 18),
+          const SizedBox(width: AppDimensions.spaceSM),
+          Expanded(
+            child: Text(
+              'Transaction Summary',
+              style: AppTextStyles.title.copyWith(color: AppColors.primary),
+              overflow: TextOverflow.ellipsis,
             ),
+          ),
+          const SizedBox(width: AppDimensions.spaceSM),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppDimensions.radiusLG - 1),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+            ),
+            child: Text(
+              _draft.type.toUpperCase(),
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textOnPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
               ),
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.receipt_long_outlined,
-                    color: AppColors.primary, size: 18),
-                const SizedBox(width: AppDimensions.spaceSM),
-                Expanded(
-                  child: Text(
-                    'Transaction Summary',
-                    style: AppTextStyles.title.copyWith(color: AppColors.primary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: AppDimensions.spaceSM),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
-                  ),
-                  child: Text(
-                    _draft.type.toUpperCase(),
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.textOnPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(AppDimensions.spaceLG),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Customer
-                if (_draft.customerName != null) ...[
-                  _InfoRow(
-                    icon: Icons.person_outline,
-                    label: 'Customer',
-                    value: _draft.customerName!,
-                  ),
-                  const Divider(height: AppDimensions.spaceXL),
-                ],
-
-                // Items
-                ..._buildItemRows(),
-
-                const Divider(height: AppDimensions.spaceXL),
-
-                // Totals
-                if (_isEditing) ...[
-                  _EditRow(
-                    label: 'Amount Paid (₹)',
-                    controller: _amountPaidCtrl,
-                  ),
-                ] else ...[
-                  _TotalRow(
-                    label: 'Total',
-                    amount: _draft.totalAmount,
-                    bold: false,
-                  ),
-                  _TotalRow(
-                    label: 'Amount Paid',
-                    amount: _draft.amountPaid,
-                    bold: false,
-                    color: AppColors.success,
-                  ),
-                  if (_draft.pendingAmount > 0)
-                    _TotalRow(
-                      label: 'Pending (Baaki)',
-                      amount: _draft.pendingAmount,
-                      bold: true,
-                      color: AppColors.warning,
-                    ),
-                ],
-              ],
-            ),
-          ),
-
-          // Action buttons
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppDimensions.spaceLG,
-              0,
-              AppDimensions.spaceLG,
-              AppDimensions.spaceLG,
-            ),
-            child: _isEditing
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => setState(() => _isEditing = false),
-                          child: const Text('Cancel'),
-                        ),
-                      ),
-                      const SizedBox(width: AppDimensions.spaceMD),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: _applyEdits,
-                          child: const Text('Apply Changes'),
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Edit + Cancel side by side
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => setState(() => _isEditing = true),
-                              icon: const Icon(Icons.edit_outlined, size: 16),
-                              label: const Text('Edit'),
-                            ),
-                          ),
-                          const SizedBox(width: AppDimensions.spaceSM),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _cancel,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.error,
-                                side: const BorderSide(color: AppColors.error),
-                              ),
-                              child: const Text('Cancel'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppDimensions.spaceSM),
-                      // Confirm full width
-                      FilledButton.icon(
-                        onPressed: _confirm,
-                        icon: const Icon(Icons.check, size: 18),
-                        label: const Text('Confirm Transaction'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(AppDimensions.buttonHeight),
-                        ),
-                      ),
-                    ],
-                  ),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildItemRows() {
-    return List.generate(_draft.items.length, (i) {
-      final item = _draft.items[i];
-      if (_isEditing) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppDimensions.spaceMD),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Autocomplete product name field (matches by name AND category)
-              _ProductNameField(
-                controller: _nameControllers[i],
-                inventoryItems: widget.inventoryItems,
-              ),
-              const SizedBox(height: AppDimensions.spaceSM),
-              Row(
-                children: [
-                  Expanded(
-                    child: _EditRow(
-                      label: 'Qty${item.unit != null ? " (${item.unit})" : ""}',
-                      controller: _qtyControllers[i],
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.spaceMD),
-                  Expanded(
-                    child: _EditRow(
-                      label: 'Rate (₹)',
-                      controller: _rateControllers[i],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      }
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppDimensions.spaceSM),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          item.name,
-                          style: AppTextStyles.title,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (item.priceFromInventory) ...[
-                        const SizedBox(width: AppDimensions.spaceXS),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            'Auto',
-                            style: AppTextStyles.label.copyWith(
-                              color: AppColors.primary,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ),
-                      ] else ...[
-                        const SizedBox(width: AppDimensions.spaceXS),
-                        Tooltip(
-                          message: 'Product not in inventory.\nTap Edit to correct the name.',
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: AppColors.warning.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'Manual',
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.warning,
-                                fontSize: 9,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  Text(
-                    '${item.quantity?.toStringAsFixed(item.quantity == item.quantity?.roundToDouble() ? 0 : 1) ?? '?'}'
-                    '${item.unit != null ? " ${item.unit}" : ""}'
-                    ' × ₹${item.ratePerUnit?.toStringAsFixed(0) ?? '?'}',
-                    style: AppTextStyles.bodyMuted,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+  // ── VIEW mode body ────────────────────────────────────────────────────────────
+
+  Widget _buildViewBody() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.spaceLG,
+        AppDimensions.spaceLG,
+        AppDimensions.spaceLG,
+        AppDimensions.spaceSM,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Customer row
+          if (_draft.customerName != null) ...[
+            _ViewSection(
+              label: 'Customer',
+              child: Text(
+                _draft.customerName!,
+                style: AppTextStyles.title.copyWith(fontSize: 16),
               ),
             ),
-            Text(
-              '₹${item.subtotal.toStringAsFixed(0)}',
-              style: AppTextStyles.title,
+            const Divider(height: AppDimensions.spaceLG, thickness: 0.8),
+          ],
+
+          // Item rows with dividers between them
+          for (int i = 0; i < _draft.items.length; i++) ...[
+            _ViewItemRow(item: _draft.items[i]),
+            if (i < _draft.items.length - 1)
+              const Divider(height: AppDimensions.spaceLG, thickness: 0.8),
+          ],
+
+          const Divider(height: AppDimensions.spaceLG, thickness: 0.8),
+
+          // Totals
+          _SummaryRow(label: 'Total', value: _draft.totalAmount),
+          const SizedBox(height: AppDimensions.spaceXS),
+          _SummaryRow(
+            label: 'Amount Paid',
+            value: _draft.amountPaid,
+            valueColor: AppColors.success,
+          ),
+          if (_draft.pendingAmount > 0) ...[
+            const SizedBox(height: AppDimensions.spaceXS),
+            _SummaryRow(
+              label: 'Pending (Baaki)',
+              value: _draft.pendingAmount,
+              valueColor: AppColors.warning,
+              bold: true,
             ),
           ],
-        ),
-      );
-    });
+          const SizedBox(height: AppDimensions.spaceSM),
+        ],
+      ),
+    );
+  }
+
+  // ── EDIT mode body ────────────────────────────────────────────────────────────
+
+  Widget _buildEditBody() {
+    return Padding(
+      padding: const EdgeInsets.all(AppDimensions.spaceLG),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Customer field
+          _BulletLabel(label: 'Customer'),
+          const SizedBox(height: AppDimensions.spaceSM),
+          TextField(
+            controller: _customerNameCtrl,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: 'Customer name',
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.spaceMD,
+                vertical: AppDimensions.spaceMD,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppDimensions.spaceLG),
+
+          // Products section
+          _BulletLabel(label: 'Products'),
+          const SizedBox(height: AppDimensions.spaceSM),
+
+          // Product cards
+          for (int i = 0; i < _draft.items.length; i++)
+            _ProductEditCard(
+              index: i,
+              item: _draft.items[i],
+              nameController: _nameControllers[i],
+              qtyController: _qtyControllers[i],
+              rateController: _rateControllers[i],
+              unit: _itemUnits[i],
+              inventoryItems: widget.inventoryItems,
+              onProductSelected: (invItem) {
+                setState(() {
+                  final price = invItem.lastSalePrice ?? invItem.lastPurchasePrice;
+                  if (price != null) {
+                    _rateControllers[i].text = price.toStringAsFixed(0);
+                  }
+                  _itemUnits[i] = invItem.unit;
+                });
+              },
+              onQtyRateChanged: () => setState(() {}),
+              onDelete: _draft.items.length > 1 ? () => _deleteItem(i) : null,
+            ),
+
+          // Add product button
+          _DashedBorderButton(onTap: _addItem),
+
+          const SizedBox(height: AppDimensions.spaceLG),
+
+          // Amount paid
+          _BulletLabel(label: 'Amount Paid (₹)'),
+          const SizedBox(height: AppDimensions.spaceSM),
+          TextField(
+            controller: _amountPaidCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              hintText: 'Amount paid',
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.spaceMD,
+                vertical: AppDimensions.spaceMD,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+              ),
+            ),
+          ),
+
+          const Divider(height: AppDimensions.spaceXL, thickness: 0.8),
+
+          // Live summary
+          ..._buildLiveSummaryRows(),
+        ],
+      ),
+    );
+  }
+
+  // ── Action buttons ────────────────────────────────────────────────────────────
+
+  Widget _buildActions() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.spaceLG,
+        0,
+        AppDimensions.spaceLG,
+        AppDimensions.spaceLG,
+      ),
+      child: _isEditing
+          ? Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _setEditing(false),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: AppDimensions.spaceMD),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _applyEdits,
+                    child: const Text('Apply Changes'),
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _setEditing(true),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('Edit'),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spaceSM),
+                    OutlinedButton(
+                      onPressed: _addItem,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppDimensions.spaceMD),
+                      ),
+                      child: const Icon(Icons.add, size: 20),
+                    ),
+                    const SizedBox(width: AppDimensions.spaceSM),
+                    OutlinedButton(
+                      onPressed: _cancel,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        side: const BorderSide(color: AppColors.error),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDimensions.spaceMD,
+                        ),
+                      ),
+                      child: const Icon(Icons.delete_outline, size: 20),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spaceSM),
+                FilledButton.icon(
+                  onPressed: _confirm,
+                  icon: const Icon(Icons.check, size: 18),
+                  label: const Text('Confirm Transaction'),
+                  style: FilledButton.styleFrom(
+                    minimumSize:
+                        const Size.fromHeight(AppDimensions.buttonHeight),
+                  ),
+                ),
+              ],
+            ),
+    );
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
+// ── View mode item row ────────────────────────────────────────────────────────
+
+class _ViewItemRow extends StatelessWidget {
+  const _ViewItemRow({required this.item});
+  final TransactionDraftItemEntity item;
 
   @override
   Widget build(BuildContext context) {
+    final String qty =
+        item.quantity?.toStringAsFixed(item.quantity == item.quantity?.roundToDouble() ? 0 : 1) ?? '?';
+    final String unit = item.unit != null ? ' ${item.unit}' : '';
+    final String rate = item.ratePerUnit != null
+        ? '₹${item.ratePerUnit!.toStringAsFixed(0)}'
+        : '?';
+
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.textMuted),
-        const SizedBox(width: AppDimensions.spaceSM),
-        Text('$label: ', style: AppTextStyles.bodyMuted),
-        Text(value, style: AppTextStyles.title),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Name + badge
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      item.name,
+                      style: AppTextStyles.title.copyWith(fontSize: 15),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: AppDimensions.spaceXS),
+                  _ItemBadge(fromInventory: item.priceFromInventory),
+                ],
+              ),
+              const SizedBox(height: 2),
+              // Qty × Rate
+              Text(
+                item.ratePerUnit != null
+                    ? '$qty$unit × $rate'
+                    : '$qty$unit',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppDimensions.spaceMD),
+        Text(
+          '₹${item.subtotal.toStringAsFixed(0)}',
+          style: AppTextStyles.title.copyWith(fontSize: 15),
+        ),
       ],
     );
   }
 }
 
-class _TotalRow extends StatelessWidget {
-  const _TotalRow({
-    required this.label,
-    required this.amount,
-    this.bold = false,
-    this.color,
-  });
-  final String label;
-  final double amount;
-  final bool bold;
-  final Color? color;
+class _ItemBadge extends StatelessWidget {
+  const _ItemBadge({required this.fromInventory});
+  final bool fromInventory;
 
   @override
   Widget build(BuildContext context) {
-    final style = bold
-        ? AppTextStyles.title.copyWith(color: color)
-        : AppTextStyles.body.copyWith(color: color ?? AppColors.textPrimary);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.spaceXS),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final Color bg =
+        fromInventory ? AppColors.primaryLight : const Color(0xFFFFF3E0);
+    final Color fg =
+        fromInventory ? AppColors.primary : Colors.orange.shade700;
+    final String label = fromInventory ? 'Repeat' : 'New';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.label.copyWith(
+          color: fg,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Edit mode product card ────────────────────────────────────────────────────
+
+class _ProductEditCard extends StatelessWidget {
+  const _ProductEditCard({
+    required this.index,
+    required this.item,
+    required this.nameController,
+    required this.qtyController,
+    required this.rateController,
+    required this.unit,
+    required this.inventoryItems,
+    required this.onProductSelected,
+    required this.onQtyRateChanged,
+    this.onDelete,
+  });
+
+  final int index;
+  final TransactionDraftItemEntity item;
+  final TextEditingController nameController;
+  final TextEditingController qtyController;
+  final TextEditingController rateController;
+  final String? unit;
+  final List<InventoryItemEntity> inventoryItems;
+  final void Function(InventoryItemEntity item) onProductSelected;
+  final VoidCallback onQtyRateChanged;
+  final VoidCallback? onDelete;
+
+  double get _itemTotal {
+    final qty = double.tryParse(qtyController.text) ?? 0;
+    final rate = double.tryParse(rateController.text) ?? 0;
+    return qty * rate;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppDimensions.spaceMD),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: style),
-          Text('₹${amount.toStringAsFixed(0)}', style: style),
+          // Card header: "Product N" + delete
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.spaceMD,
+              vertical: AppDimensions.spaceSM,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  'Product ${index + 1}',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Spacer(),
+                if (onDelete != null)
+                  GestureDetector(
+                    onTap: onDelete,
+                    child: const Icon(Icons.delete_outline,
+                        color: AppColors.error, size: 20),
+                  ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1, thickness: 0.5),
+
+          Padding(
+            padding: const EdgeInsets.all(AppDimensions.spaceMD),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product name autocomplete
+                _ProductNameField(
+                  controller: nameController,
+                  inventoryItems: inventoryItems,
+                  onProductSelected: onProductSelected,
+                ),
+                const SizedBox(height: AppDimensions.spaceMD),
+
+                // Qty + Rate side by side
+                Row(
+                  children: [
+                    Expanded(
+                      child: _EditField(
+                        label: 'Qty${unit != null ? " ($unit)" : ""}',
+                        controller: qtyController,
+                        onChanged: (_) => onQtyRateChanged(),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spaceMD),
+                    Expanded(
+                      child: _EditField(
+                        label: 'Rate (₹)',
+                        controller: rateController,
+                        onChanged: (_) => onQtyRateChanged(),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spaceMD),
+
+                // Item total
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Item Total',
+                      style: AppTextStyles.label
+                          .copyWith(color: AppColors.textSecondary),
+                    ),
+                    Text(
+                      '₹${_itemTotal.toStringAsFixed(0)}',
+                      style: AppTextStyles.title,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _EditRow extends StatelessWidget {
-  const _EditRow({required this.label, required this.controller});
+// ── Shared small widgets ──────────────────────────────────────────────────────
+
+class _BulletLabel extends StatelessWidget {
+  const _BulletLabel({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.circle, size: 8, color: AppColors.primary),
+        const SizedBox(width: AppDimensions.spaceXS),
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ViewSection extends StatelessWidget {
+  const _ViewSection({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 2),
+        child,
+      ],
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.bold = false,
+  });
+  final String label;
+  final double value;
+  final Color? valueColor;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle base = bold ? AppTextStyles.title : AppTextStyles.body;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: base.copyWith(color: AppColors.textSecondary, fontSize: 14)),
+        Text(
+          '₹${value.toStringAsFixed(0)}',
+          style: base.copyWith(
+            color: valueColor ?? AppColors.textPrimary,
+            fontSize: 14,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditField extends StatelessWidget {
+  const _EditField({
+    required this.label,
+    required this.controller,
+    this.onChanged,
+  });
   final String label;
   final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.spaceSM,
-            vertical: AppDimensions.spaceSM),
-        border: const OutlineInputBorder(),
+          horizontal: AppDimensions.spaceMD,
+          vertical: AppDimensions.spaceMD,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+        ),
       ),
     );
   }
 }
 
-/// Autocomplete field that matches product names AND category names.
-/// Typing "Rice" shows "Basmati Rice", "Brown Rice", etc. (category match).
-/// Typing "Basmat" shows "Basmati Rice" (product name match + typo tolerance).
+// ── Product name autocomplete ─────────────────────────────────────────────────
+
 class _ProductNameField extends StatelessWidget {
   const _ProductNameField({
     required this.controller,
     required this.inventoryItems,
+    this.onProductSelected,
   });
 
   final TextEditingController controller;
   final List<InventoryItemEntity> inventoryItems;
+  final void Function(InventoryItemEntity item)? onProductSelected;
 
   bool _matches(InventoryItemEntity item, String q) {
     if (item.productName.toLowerCase().contains(q)) return true;
-    if (item.category != null && item.category!.toLowerCase().contains(q)) return true;
+    if (item.category != null && item.category!.toLowerCase().contains(q)) {
+      return true;
+    }
     return false;
   }
 
@@ -546,6 +905,7 @@ class _ProductNameField extends StatelessWidget {
       displayStringForOption: (item) => item.productName,
       onSelected: (InventoryItemEntity item) {
         controller.text = item.productName;
+        onProductSelected?.call(item);
       },
       fieldViewBuilder: (context, fieldController, focusNode, onSubmitted) {
         fieldController.text = controller.text;
@@ -557,12 +917,15 @@ class _ProductNameField extends StatelessWidget {
             labelText: 'Product Name',
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.spaceSM,
-                vertical: AppDimensions.spaceSM),
-            border: const OutlineInputBorder(),
+              horizontal: AppDimensions.spaceMD,
+              vertical: AppDimensions.spaceMD,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+            ),
             suffixIcon: inventoryItems.isEmpty
                 ? null
-                : const Icon(Icons.arrow_drop_down, size: 18),
+                : const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
           ),
         );
       },
@@ -584,19 +947,19 @@ class _ProductNameField extends StatelessWidget {
                     onTap: () => onSelected(item),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: AppDimensions.spaceMD,
-                          vertical: AppDimensions.spaceSM),
+                        horizontal: AppDimensions.spaceMD,
+                        vertical: AppDimensions.spaceSM,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
+                        children: [
                           Text(item.productName, style: AppTextStyles.body),
                           if (item.category != null)
                             Text(
                               item.category!,
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                              style: AppTextStyles.label
+                                  .copyWith(color: AppColors.textMuted),
                             ),
                         ],
                       ),
@@ -610,4 +973,80 @@ class _ProductNameField extends StatelessWidget {
       },
     );
   }
+}
+
+// ── Dashed border "Add Product" button ────────────────────────────────────────
+
+class _DashedBorderButton extends StatelessWidget {
+  const _DashedBorderButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: CustomPaint(
+        painter: _DashedBorderPainter(
+          color: AppColors.primary,
+          borderRadius: AppDimensions.radiusMD,
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceMD),
+          decoration: BoxDecoration(
+            color: AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add, color: AppColors.primary, size: 18),
+              const SizedBox(width: AppDimensions.spaceXS),
+              Text(
+                'Add Product',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  _DashedBorderPainter({required this.color, required this.borderRadius});
+  final Color color;
+  final double borderRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    const double dashWidth = 6.0;
+    const double dashSpace = 4.0;
+    final RRect rRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(borderRadius),
+    );
+    final Path path = Path()..addRRect(rRect);
+    final pathMetric = path.computeMetrics().first;
+    double distance = 0;
+    while (distance < pathMetric.length) {
+      final double end =
+          (distance + dashWidth).clamp(0.0, pathMetric.length);
+      canvas.drawPath(pathMetric.extractPath(distance, end), paint);
+      distance += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.borderRadius != borderRadius;
 }

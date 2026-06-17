@@ -1,5 +1,6 @@
-import 'package:apna_business_app/domain/entities/chat_transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/muril_analysis.dart';
+import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
+import 'package:hisabwalla/domain/entities/muril_analysis.dart';
 import 'package:equatable/equatable.dart';
 
 /// A single message in the Business Assistant chat.
@@ -17,6 +18,7 @@ class ChatMessageEntity extends Equatable {
     this.clarificationNeeded,
     this.murilAnalysis,
     this.transactionDraft,
+    this.inventoryActionNeeded = const [],
   });
 
   /// Unique identifier.
@@ -55,6 +57,10 @@ class ChatMessageEntity extends Equatable {
   /// wants the user to review + confirm before recording.
   final TransactionDraftEntity? transactionDraft;
 
+  /// Products that were not found in inventory and require the user to either
+  /// add them to inventory or skip them before proceeding (Bug 3).
+  final List<InventoryActionProduct> inventoryActionNeeded;
+
   /// True only for user voice messages (recorded locally).
   bool get isAudio => audioPath != null;
 
@@ -71,5 +77,6 @@ class ChatMessageEntity extends Equatable {
         clarificationNeeded,
         murilAnalysis,
         transactionDraft,
+        inventoryActionNeeded,
       ];
 }

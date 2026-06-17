@@ -1,7 +1,7 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
-import 'package:apna_business_app/domain/repositories/auth_repository.dart';
-import 'package:apna_business_app/domain/repositories/preferences_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/domain/repositories/auth_repository.dart';
+import 'package:hisabwalla/domain/repositories/preferences_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Returns the route-level auth state for the splash flow.

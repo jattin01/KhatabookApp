@@ -1,7 +1,8 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/entities/chat_customer_candidate.dart';
-import 'package:apna_business_app/domain/entities/chat_transaction_entity.dart';
-import 'package:apna_business_app/domain/entities/muril_analysis.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
+import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
+import 'package:hisabwalla/domain/entities/muril_analysis.dart';
 import 'package:dartz/dartz.dart';
 
 /// Return record for all chat operations.
@@ -15,6 +16,7 @@ typedef ChatResult = ({
   Map<String, dynamic>? pendingTransaction,
   MurilAnalysis? murilAnalysis,
   TransactionDraftEntity? transactionDraft,
+  List<InventoryActionProduct> inventoryActionNeeded,
 });
 
 /// Contract for chat operations.
@@ -35,5 +37,21 @@ abstract interface class ChatRepository {
     int? customerId,
     String? customerName,
     String? customerPhone,
+  });
+
+  /// Adds a not-found product to the inventory catalog and resumes the pending
+  /// transaction.
+  Future<Either<Failure, ChatResult>> addToInventory({
+    required String productName,
+    required double pricePerUnit,
+    required String unit,
+    required double quantity,
+    required Map<String, dynamic> pendingTransaction,
+  });
+
+  /// Skips one or more not-found products and resumes the pending transaction.
+  Future<Either<Failure, ChatResult>> skipProduct({
+    required List<String> productNames,
+    required Map<String, dynamic> pendingTransaction,
   });
 }

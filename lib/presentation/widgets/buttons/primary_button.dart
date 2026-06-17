@@ -1,4 +1,4 @@
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
 import 'package:flutter/material.dart';
 
 /// Shared primary button with loading support.

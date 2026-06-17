@@ -1,32 +1,34 @@
-import 'package:apna_business_app/app/routes/route_names.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/injection/injection_container.dart';
-import 'package:apna_business_app/presentation/blocs/auth/auth_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/customer/customer_detail_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/detail/detail_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/home/business_assistant_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/home/home_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/invoice/invoice_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/onboarding/onboarding_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/profile/profile_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/transaction/payment_reminder_cubit.dart';
-import 'package:apna_business_app/presentation/blocs/inventory/inventory_bloc.dart';
-import 'package:apna_business_app/presentation/blocs/transaction/reminders_bloc.dart';
-import 'package:apna_business_app/presentation/screens/auth/business_setup_screen.dart';
-import 'package:apna_business_app/presentation/screens/auth/login_screen.dart';
-import 'package:apna_business_app/presentation/screens/auth/otp_verify_screen.dart';
-import 'package:apna_business_app/presentation/screens/customer_detail/customer_detail_screen.dart';
-import 'package:apna_business_app/presentation/screens/detail/detail_screen.dart';
-import 'package:apna_business_app/presentation/screens/home/business_assistant_screen.dart';
-import 'package:apna_business_app/presentation/screens/home/home_screen.dart';
-import 'package:apna_business_app/presentation/screens/invoice/invoice_screen.dart';
-import 'package:apna_business_app/presentation/screens/not_found/not_found_screen.dart';
-import 'package:apna_business_app/presentation/screens/onboarding/onboarding_screen.dart';
-import 'package:apna_business_app/presentation/screens/profile/profile_screen.dart';
-import 'package:apna_business_app/presentation/screens/payment_reminder/payment_reminder_screen.dart';
-import 'package:apna_business_app/presentation/screens/reminders/reminders_screen.dart';
-import 'package:apna_business_app/presentation/screens/inventory/inventory_screen.dart';
-import 'package:apna_business_app/presentation/screens/splash/splash_screen.dart';
+import 'package:hisabwalla/app/routes/route_names.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/injection/injection_container.dart';
+import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/customer/customer_detail_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/detail/detail_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/home/business_assistant_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/home/home_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/invoice/invoice_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/onboarding/onboarding_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/profile/profile_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/transaction/payment_reminder_cubit.dart';
+import 'package:hisabwalla/presentation/blocs/inventory/inventory_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/notifications/notifications_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/transaction/reminders_bloc.dart';
+import 'package:hisabwalla/presentation/screens/auth/business_setup_screen.dart';
+import 'package:hisabwalla/presentation/screens/auth/login_screen.dart';
+import 'package:hisabwalla/presentation/screens/auth/otp_verify_screen.dart';
+import 'package:hisabwalla/presentation/screens/customer_detail/customer_detail_screen.dart';
+import 'package:hisabwalla/presentation/screens/detail/detail_screen.dart';
+import 'package:hisabwalla/presentation/screens/home/business_assistant_screen.dart';
+import 'package:hisabwalla/presentation/screens/home/home_screen.dart';
+import 'package:hisabwalla/presentation/screens/invoice/invoice_screen.dart';
+import 'package:hisabwalla/presentation/screens/not_found/not_found_screen.dart';
+import 'package:hisabwalla/presentation/screens/notifications/notifications_screen.dart';
+import 'package:hisabwalla/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:hisabwalla/presentation/screens/profile/profile_screen.dart';
+import 'package:hisabwalla/presentation/screens/payment_reminder/payment_reminder_screen.dart';
+import 'package:hisabwalla/presentation/screens/reminders/reminders_screen.dart';
+import 'package:hisabwalla/presentation/screens/inventory/inventory_screen.dart';
+import 'package:hisabwalla/presentation/screens/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -197,6 +199,17 @@ abstract final class AppRouter {
         builder: (_, __) => BlocProvider<InventoryBloc>(
           create: (_) => getIt<InventoryBloc>()..add(const InventoryStarted()),
           child: const InventoryScreen(),
+        ),
+      ),
+
+      // ── Notifications ────────────────────────────────────────────────────────
+      GoRoute(
+        path: RouteNames.notifications,
+        name: 'notifications',
+        builder: (_, __) => BlocProvider<NotificationsBloc>(
+          create: (_) => getIt<NotificationsBloc>()
+            ..add(const NotificationsStarted()),
+          child: const NotificationsScreen(),
         ),
       ),
 

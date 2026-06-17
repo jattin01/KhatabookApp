@@ -1,6 +1,6 @@
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/utils/logger.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/utils/logger.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

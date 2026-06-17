@@ -1,5 +1,5 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/repositories/home_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/repositories/home_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Loads a paginated customers page.

@@ -1,9 +1,9 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/datasources/remote/detail_remote_datasource.dart';
-import 'package:apna_business_app/data/models/detail_model.dart';
-import 'package:apna_business_app/domain/entities/detail_entity.dart';
-import 'package:apna_business_app/domain/repositories/detail_repository.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/datasources/remote/detail_remote_datasource.dart';
+import 'package:hisabwalla/data/models/detail_model.dart';
+import 'package:hisabwalla/domain/entities/detail_entity.dart';
+import 'package:hisabwalla/domain/repositories/detail_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Detail repository implementation.

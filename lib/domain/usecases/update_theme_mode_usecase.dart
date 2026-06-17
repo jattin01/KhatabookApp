@@ -1,5 +1,5 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/repositories/preferences_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/repositories/preferences_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 

@@ -104,3 +104,38 @@ final class BusinessAssistantDraftConfirmed extends BusinessAssistantEvent {
 final class BusinessAssistantDraftCancelled extends BusinessAssistantEvent {
   const BusinessAssistantDraftCancelled();
 }
+
+/// User tapped "Add to Inventory" for a not-found product and submitted the form.
+final class BusinessAssistantInventoryAdded extends BusinessAssistantEvent {
+  const BusinessAssistantInventoryAdded({
+    required this.productName,
+    required this.pricePerUnit,
+    required this.unit,
+    required this.quantity,
+    required this.pendingTransaction,
+  });
+
+  final String productName;
+  final double pricePerUnit;
+  final String unit;
+  final double quantity;
+  final Map<String, dynamic> pendingTransaction;
+
+  @override
+  List<Object?> get props =>
+      [productName, pricePerUnit, unit, quantity, pendingTransaction];
+}
+
+/// User tapped "Skip & Continue" for one or more not-found products.
+final class BusinessAssistantProductSkipped extends BusinessAssistantEvent {
+  const BusinessAssistantProductSkipped({
+    required this.productNames,
+    required this.pendingTransaction,
+  });
+
+  final List<String> productNames;
+  final Map<String, dynamic> pendingTransaction;
+
+  @override
+  List<Object?> get props => [productNames, pendingTransaction];
+}

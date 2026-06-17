@@ -1,14 +1,14 @@
-import 'package:apna_business_app/app/routes/route_names.dart';
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/core/utils/extensions/string_extension.dart';
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
-import 'package:apna_business_app/presentation/blocs/customer/customer_detail_bloc.dart';
-import 'package:apna_business_app/presentation/screens/home/widgets/transaction_tile.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/branded_error_view.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/empty_state_view.dart';
+import 'package:hisabwalla/app/routes/route_names.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/presentation/blocs/customer/customer_detail_bloc.dart';
+import 'package:hisabwalla/presentation/screens/home/widgets/transaction_tile.dart';
+import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.dart';
+import 'package:hisabwalla/presentation/widgets/error_views/empty_state_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -327,17 +327,23 @@ class _MetricItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Text(
-          amount,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: amountColor,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            amount,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: amountColor,
+            ),
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 12,
             color: Color(0xFF6D7C74),

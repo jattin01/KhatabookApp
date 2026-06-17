@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'customer_model.freezed.dart';

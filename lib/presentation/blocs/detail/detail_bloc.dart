@@ -1,5 +1,5 @@
-import 'package:apna_business_app/domain/entities/detail_entity.dart';
-import 'package:apna_business_app/domain/usecases/fetch_detail_usecase.dart';
+import 'package:hisabwalla/domain/entities/detail_entity.dart';
+import 'package:hisabwalla/domain/usecases/fetch_detail_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

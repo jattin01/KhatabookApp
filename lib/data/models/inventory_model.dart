@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/inventory_entity.dart';
+import 'package:hisabwalla/domain/entities/inventory_entity.dart';
 
 /// JSON model for an inventory item.
 class InventoryItemModel {

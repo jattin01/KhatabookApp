@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/reminder_entity.dart';
+import 'package:hisabwalla/domain/entities/reminder_entity.dart';
 import 'package:equatable/equatable.dart';
 
 /// Result of sending a WhatsApp reminder.

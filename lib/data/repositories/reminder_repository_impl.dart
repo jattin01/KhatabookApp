@@ -1,10 +1,10 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/datasources/remote/reminder_remote_datasource.dart';
-import 'package:apna_business_app/domain/entities/reminder_overview_entity.dart';
-import 'package:apna_business_app/domain/entities/reminder_send_result_entity.dart';
-import 'package:apna_business_app/domain/entities/reminder_settings_entity.dart';
-import 'package:apna_business_app/domain/repositories/reminder_repository.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/datasources/remote/reminder_remote_datasource.dart';
+import 'package:hisabwalla/domain/entities/reminder_overview_entity.dart';
+import 'package:hisabwalla/domain/entities/reminder_send_result_entity.dart';
+import 'package:hisabwalla/domain/entities/reminder_settings_entity.dart';
+import 'package:hisabwalla/domain/repositories/reminder_repository.dart';
 import 'package:dartz/dartz.dart';
 
 /// Reminder repository implementation.

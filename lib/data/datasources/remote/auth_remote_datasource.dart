@@ -1,9 +1,9 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/network/dio_client.dart';
-import 'package:apna_business_app/data/models/otp_send_response_model.dart';
-import 'package:apna_business_app/data/models/otp_verify_response_model.dart';
-import 'package:apna_business_app/data/models/profile_setup_response_model.dart';
-import 'package:apna_business_app/data/models/user_model.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/data/models/otp_verify_response_model.dart';
+import 'package:hisabwalla/data/models/profile_setup_response_model.dart';
+import 'package:hisabwalla/data/models/user_model.dart';
 import 'package:dio/dio.dart';
 
 /// Remote auth datasource that talks to the backend API.
@@ -13,41 +13,20 @@ class AuthRemoteDataSource {
 
   final DioClient _dioClient;
 
-  /// Sends a one-time password SMS to [phone].
-  Future<OtpSendResponseModel> sendOtp({required String phone}) async {
-    try {
-      final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/auth/send-otp/',
-        data: {
-          'phone_number': phone,
-          'purpose': 'login',
-        },
-      );
-
-      final Map<String, dynamic>? data = response.data;
-      if (data == null) {
-        throw const ServerException('Empty response from server');
-      }
-
-      return OtpSendResponseModel.fromJson(data);
-    } on DioException catch (e) {
-      throw mapDioException(e);
-    }
-  }
-
-  /// Verifies [otp] for [phone].
+  /// Verifies a Firebase-issued ID token for [phone].
   ///
-  /// Returns the verification response.
+  /// The backend validates the Firebase ID token and returns the app's own
+  /// access token along with the user's registration status.
   Future<OtpVerifyResponseModel> verifyOtp({
     required String phone,
-    required String otp,
+    required String firebaseIdToken,
   }) async {
     try {
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/auth/verify-otp/',
+        ApiEndpoints.verifyOtp,
         data: {
           'phone_number': phone,
-          'otp': otp,
+          'firebase_id_token': firebaseIdToken,
           'purpose': 'login',
         },
       );
@@ -86,7 +65,7 @@ class AuthRemoteDataSource {
       }
 
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
-        '/api/v1/profile/setup',
+        ApiEndpoints.profileSetup,
         data: payload,
       );
 

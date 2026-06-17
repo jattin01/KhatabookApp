@@ -1,9 +1,9 @@
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
-import 'package:apna_business_app/domain/usecases/check_auth_status_usecase.dart';
-import 'package:apna_business_app/domain/usecases/logout_usecase.dart';
-import 'package:apna_business_app/domain/usecases/send_otp_usecase.dart';
-import 'package:apna_business_app/domain/usecases/setup_business_usecase.dart';
-import 'package:apna_business_app/domain/usecases/verify_otp_usecase.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/domain/usecases/check_auth_status_usecase.dart';
+import 'package:hisabwalla/domain/usecases/logout_usecase.dart';
+import 'package:hisabwalla/domain/usecases/send_otp_usecase.dart';
+import 'package:hisabwalla/domain/usecases/setup_business_usecase.dart';
+import 'package:hisabwalla/domain/usecases/verify_otp_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

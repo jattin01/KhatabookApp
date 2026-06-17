@@ -1,11 +1,11 @@
-import 'package:apna_business_app/domain/entities/customer_entity.dart';
-import 'package:apna_business_app/domain/entities/home_feed_entity.dart';
-import 'package:apna_business_app/domain/entities/home_user_info.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
-import 'package:apna_business_app/domain/repositories/home_repository.dart';
-import 'package:apna_business_app/domain/usecases/fetch_customers_usecase.dart';
-import 'package:apna_business_app/domain/usecases/fetch_dashboard_usecase.dart';
-import 'package:apna_business_app/domain/usecases/fetch_transactions_usecase.dart';
+import 'package:hisabwalla/domain/entities/customer_entity.dart';
+import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
+import 'package:hisabwalla/domain/entities/home_user_info.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/domain/repositories/home_repository.dart';
+import 'package:hisabwalla/domain/usecases/fetch_customers_usecase.dart';
+import 'package:hisabwalla/domain/usecases/fetch_dashboard_usecase.dart';
+import 'package:hisabwalla/domain/usecases/fetch_transactions_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

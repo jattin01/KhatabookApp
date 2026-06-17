@@ -1,11 +1,12 @@
-import 'package:apna_business_app/core/constants/app_constants.dart';
-import 'package:apna_business_app/core/network/dio_client.dart';
-import 'package:apna_business_app/data/models/customer_model.dart';
-import 'package:apna_business_app/data/models/home_feed_model.dart';
-import 'package:apna_business_app/data/models/transaction_model.dart';
-import 'package:apna_business_app/data/models/user_model.dart';
-import 'package:apna_business_app/domain/entities/home_user_info.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/core/constants/api_endpoints.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/data/models/customer_model.dart';
+import 'package:hisabwalla/data/models/home_feed_model.dart';
+import 'package:hisabwalla/data/models/transaction_model.dart';
+import 'package:hisabwalla/data/models/user_model.dart';
+import 'package:hisabwalla/domain/entities/home_user_info.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
 
 typedef TransactionPageModel = ({
   List<TransactionModel> items,
@@ -34,7 +35,7 @@ class HomeRemoteDataSource {
     required int page,
   }) async {
     final response = await _dioClient.dio.get<Map<String, dynamic>>(
-      '/api/v1/home/',
+      ApiEndpoints.home,
     );
     final data = response.data!;
 
@@ -118,7 +119,7 @@ class HomeRemoteDataSource {
   /// Fetches paginated transactions from the dedicated endpoint.
   Future<TransactionPageModel> fetchTransactions({required int page}) async {
     final response = await _dioClient.dio.get<Map<String, dynamic>>(
-      '/api/v1/home/transactions',
+      ApiEndpoints.homeTransactions,
       queryParameters: <String, dynamic>{
         'page': page,
         'page_size': AppConstants.pageSize,
@@ -141,7 +142,7 @@ class HomeRemoteDataSource {
   /// Fetches paginated customers from /api/v1/customers/.
   Future<CustomerPageModel> fetchCustomers({required int page}) async {
     final response = await _dioClient.dio.get<Map<String, dynamic>>(
-      '/api/v1/customers/',
+      ApiEndpoints.customers,
       queryParameters: <String, dynamic>{
         'page': page,
         'page_size': AppConstants.pageSize,
@@ -167,7 +168,7 @@ class HomeRemoteDataSource {
     required int page,
   }) async {
     final response = await _dioClient.dio.get<Map<String, dynamic>>(
-      '/api/v1/customers/$customerId/transactions',
+      ApiEndpoints.customerTransactions(int.parse(customerId)),
       queryParameters: <String, dynamic>{
         'page': page,
         'page_size': AppConstants.pageSize,
@@ -182,15 +183,11 @@ class HomeRemoteDataSource {
         .toList(growable: false);
   }
 
-  /// Fetches the current user profile (mock).
   Future<UserModel> fetchProfile() async {
-    await Future<void>.delayed(const Duration(milliseconds: 450));
-    return UserModel.fromJson(const <String, Object?>{
-      'id': 'user-001',
-      'name': 'Sharma Ji',
-      'email': 'sharma@apna.business',
-      'avatarUrl': '',
-    });
+    final response = await _dioClient.dio
+        .get<Map<String, dynamic>>(ApiEndpoints.profileMe);
+    return UserModel.fromProfileJson(
+        response.data ?? <String, Object?>{});
   }
 
   static String _titleForType(String type) => switch (type.toLowerCase()) {

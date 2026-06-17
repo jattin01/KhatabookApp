@@ -1,4 +1,4 @@
-import 'package:apna_business_app/domain/entities/reminder_entity.dart';
+import 'package:hisabwalla/domain/entities/reminder_entity.dart';
 
 /// Raw reminder item returned by the API.
 class ReminderModel {

@@ -1,5 +1,5 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/presentation/blocs/theme/theme_bloc.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/presentation/blocs/theme/theme_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';

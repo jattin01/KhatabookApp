@@ -1,5 +1,5 @@
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/presentation/widgets/loaders/shimmer_box.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/presentation/widgets/loaders/shimmer_box.dart';
 import 'package:flutter/material.dart';
 
 /// Home loading skeleton.

@@ -1,9 +1,10 @@
-import 'package:apna_business_app/app/themes/app_colors.dart';
-import 'package:apna_business_app/app/themes/app_dimensions.dart';
-import 'package:apna_business_app/app/themes/app_text_styles.dart';
-import 'package:apna_business_app/domain/entities/inventory_entity.dart';
-import 'package:apna_business_app/presentation/blocs/inventory/inventory_bloc.dart';
-import 'package:apna_business_app/presentation/widgets/error_views/branded_error_view.dart';
+import 'package:hisabwalla/app/themes/app_colors.dart';
+import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/domain/entities/inventory_entity.dart';
+import 'package:hisabwalla/presentation/blocs/inventory/inventory_bloc.dart';
+import 'package:hisabwalla/presentation/screens/inventory/inventory_import_screen.dart';
+import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -51,6 +52,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
       appBar: AppBar(
         title: const Text('Inventory'),
         actions: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.upload_file_outlined),
+            tooltip: 'Import from Excel/CSV',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BlocProvider<InventoryBloc>.value(
+                  value: context.read<InventoryBloc>(),
+                  child: const InventoryImportScreen(),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_outlined),
             tooltip: 'Refresh',
@@ -243,6 +256,8 @@ class _InventoryTile extends StatelessWidget {
                     Text('Sell', style: AppTextStyles.label),
                     Text(
                       '₹${item.lastSalePrice!.toStringAsFixed(0)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style:
                           AppTextStyles.title.copyWith(color: AppColors.primary),
                     ),

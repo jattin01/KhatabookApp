@@ -1,8 +1,8 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/models/detail_model.dart';
-import 'package:apna_business_app/data/repositories/detail_repository_impl.dart';
-import 'package:apna_business_app/domain/entities/transaction_entity.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/models/detail_model.dart';
+import 'package:hisabwalla/data/repositories/detail_repository_impl.dart';
+import 'package:hisabwalla/domain/entities/transaction_entity.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

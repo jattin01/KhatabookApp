@@ -1,5 +1,5 @@
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/domain/repositories/chat_repository.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/repositories/chat_repository.dart';
 import 'package:dartz/dartz.dart';
 
 class ConfirmTransactionParams {

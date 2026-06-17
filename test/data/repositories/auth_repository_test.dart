@@ -1,10 +1,10 @@
-import 'package:apna_business_app/core/errors/app_exception.dart';
-import 'package:apna_business_app/core/errors/failure.dart';
-import 'package:apna_business_app/data/models/otp_send_response_model.dart';
-import 'package:apna_business_app/data/models/otp_verify_response_model.dart';
-import 'package:apna_business_app/data/models/user_model.dart';
-import 'package:apna_business_app/data/repositories/auth_repository_impl.dart';
-import 'package:apna_business_app/domain/entities/auth_session_entity.dart';
+import 'package:hisabwalla/core/errors/app_exception.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/data/models/otp_send_response_model.dart';
+import 'package:hisabwalla/data/models/otp_verify_response_model.dart';
+import 'package:hisabwalla/data/models/user_model.dart';
+import 'package:hisabwalla/data/repositories/auth_repository_impl.dart';
+import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

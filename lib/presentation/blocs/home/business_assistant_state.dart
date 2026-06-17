@@ -10,6 +10,7 @@ final class BusinessAssistantState extends Equatable {
     this.pendingTransaction,
     this.verifyingCandidate,
     this.detectedLanguage,
+    this.inventoryActionNeeded = const [],
   });
 
   /// All chat messages, oldest first.
@@ -35,6 +36,10 @@ final class BusinessAssistantState extends Equatable {
   /// (e.g. "hi-Latn", "hi-Deva", "en"). Shown in the AppBar language chip.
   final String? detectedLanguage;
 
+  /// Products not found in inventory that require user action (Bug 3).
+  /// Non-empty while the inline "Add / Skip" widget is visible.
+  final List<InventoryActionProduct> inventoryActionNeeded;
+
   BusinessAssistantState copyWith({
     List<ChatMessageEntity>? messages,
     bool? isTyping,
@@ -43,8 +48,10 @@ final class BusinessAssistantState extends Equatable {
     Map<String, dynamic>? pendingTransaction,
     ChatCustomerCandidate? verifyingCandidate,
     String? detectedLanguage,
+    List<InventoryActionProduct>? inventoryActionNeeded,
     bool clearPending = false,
     bool clearVerifying = false,
+    bool clearInventoryActions = false,
   }) {
     return BusinessAssistantState(
       messages: messages ?? this.messages,
@@ -57,6 +64,9 @@ final class BusinessAssistantState extends Equatable {
           ? null
           : (verifyingCandidate ?? this.verifyingCandidate),
       detectedLanguage: detectedLanguage ?? this.detectedLanguage,
+      inventoryActionNeeded: clearInventoryActions
+          ? const []
+          : (inventoryActionNeeded ?? this.inventoryActionNeeded),
     );
   }
 
@@ -69,5 +79,6 @@ final class BusinessAssistantState extends Equatable {
         pendingTransaction,
         verifyingCandidate,
         detectedLanguage,
+        inventoryActionNeeded,
       ];
 }
