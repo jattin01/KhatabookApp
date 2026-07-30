@@ -1,6 +1,4 @@
-/// DTO for verify OTP response.
 class OtpVerifyResponseModel {
-  /// Creates an OTP verify response model.
   const OtpVerifyResponseModel({
     required this.message,
     required this.verified,
@@ -8,27 +6,23 @@ class OtpVerifyResponseModel {
     required this.tokenType,
     required this.userId,
     required this.isNewUser,
+    required this.hasBusiness,
+    this.businessId,
+    this.businessName,
   });
 
-  /// Human-readable server message.
   final String message;
-
-  /// Whether the OTP verification was successful.
   final bool verified;
-
-  /// Access token returned from the API.
   final String accessToken;
-
-  /// The token type returned by the API.
   final String tokenType;
-
-  /// The server-issued user ID.
   final int userId;
-
-  /// Whether the user is new and needs business setup.
   final bool isNewUser;
 
-  /// Creates an OTP verify response model from JSON.
+  /// True when the user already has a completed business profile on the server.
+  final bool hasBusiness;
+  final int? businessId;
+  final String? businessName;
+
   factory OtpVerifyResponseModel.fromJson(Map<String, Object?> json) {
     return OtpVerifyResponseModel(
       message: json['message'] as String,
@@ -37,18 +31,9 @@ class OtpVerifyResponseModel {
       tokenType: json['token_type'] as String,
       userId: (json['user_id'] as num).toInt(),
       isNewUser: json['is_new_user'] as bool,
+      hasBusiness: json['has_business'] as bool? ?? false,
+      businessId: (json['business_id'] as num?)?.toInt(),
+      businessName: json['business_name'] as String?,
     );
-  }
-
-  /// Converts the response model to JSON.
-  Map<String, Object?> toJson() {
-    return <String, Object?>{
-      'message': message,
-      'verified': verified,
-      'access_token': accessToken,
-      'token_type': tokenType,
-      'user_id': userId,
-      'is_new_user': isNewUser,
-    };
   }
 }

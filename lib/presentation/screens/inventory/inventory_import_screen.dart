@@ -91,31 +91,13 @@ class _InventoryImportScreenState extends State<InventoryImportScreen> {
       'Pen,200,piece,5,10,stationery\n';
 
   Future<void> _downloadSample() async {
-    try {
-      final Directory dir = Platform.isAndroid
-          ? (await getExternalStorageDirectory() ??
-              await getApplicationDocumentsDirectory())
-          : await getApplicationDocumentsDirectory();
+    final Directory dir = Platform.isAndroid
+        ? (await getExternalStorageDirectory() ??
+            await getApplicationDocumentsDirectory())
+        : await getApplicationDocumentsDirectory();
 
-      final String path = '${dir.path}/inventory_sample.csv';
-      await File(path).writeAsString(_sampleCsv);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Sample saved to:\n$path'),
-            duration: const Duration(seconds: 5),
-            action: SnackBarAction(label: 'OK', onPressed: () {}),
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save sample file.')),
-        );
-      }
-    }
+    final String path = '${dir.path}/inventory_sample.csv';
+    await File(path).writeAsString(_sampleCsv);
   }
 
   Future<void> _pickFile() async {

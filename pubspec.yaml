@@ -62,6 +62,9 @@ dependencies:
   # File picker — for Excel/CSV import
   file_picker: ^8.1.2
 
+  # Open URLs in the system browser
+  url_launcher: 
+
   # Logging
   talker_flutter: ^5.1.16
 

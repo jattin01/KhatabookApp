@@ -34,9 +34,14 @@ class AuthRepositoryImpl implements AuthRepository {
           AuthSessionEntity(status: AuthStatus.unauthenticated),
         );
       }
+      // A session exists but businessId is null → profile setup was never
+      // completed (e.g. app closed before finishing business setup).
+      final bool profileComplete = currentUser.businessId != null;
       return Right(
         AuthSessionEntity(
-          status: AuthStatus.authenticated,
+          status: profileComplete
+              ? AuthStatus.authenticated
+              : AuthStatus.needsBusinessSetup,
           user: currentUser.toEntity(),
         ),
       );
@@ -75,15 +80,19 @@ class AuthRepositoryImpl implements AuthRepository {
         name: phone,
         email: '',
         avatarUrl: null,
+        businessId: result.businessId,
+        businessName: result.businessName,
       );
       await _localDataSource.saveSession(
         accessToken: result.accessToken,
         refreshToken: '',
         user: user,
       );
-      final AuthStatus status = result.isNewUser
-          ? AuthStatus.needsBusinessSetup
-          : AuthStatus.authenticated;
+      // Use server-authoritative has_business flag — covers both new users
+      // and returning users who never completed business setup.
+      final AuthStatus status = result.hasBusiness
+          ? AuthStatus.authenticated
+          : AuthStatus.needsBusinessSetup;
       return Right(
         AuthSessionEntity(status: status, user: user.toEntity()),
       );

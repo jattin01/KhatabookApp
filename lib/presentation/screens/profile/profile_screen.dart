@@ -2,6 +2,7 @@ import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
 import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:hisabwalla/domain/entities/user_entity.dart';
@@ -12,6 +13,7 @@ import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.d
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -139,7 +141,7 @@ class _ProfileContent extends StatelessWidget {
               icon: Icons.privacy_tip_outlined,
               label: 'Privacy Policy',
               subtitle: 'How we handle your data',
-              onTap: () {},
+              onTap: () => _launchPrivacyPolicy(context),
             ),
           ],
         ),
@@ -157,6 +159,17 @@ class _ProfileContent extends StatelessWidget {
         const SizedBox(height: AppDimensions.spaceLG),
       ],
     );
+  }
+
+  Future<void> _launchPrivacyPolicy(BuildContext context) async {
+    final Uri url = Uri.parse('${AppConstants.baseUrl}/privacy-policy');
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open Privacy Policy.')),
+        );
+      }
+    }
   }
 
   void _showBusinessSheet(BuildContext context, UserEntity user) {
