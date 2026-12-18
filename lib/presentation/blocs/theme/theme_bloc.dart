@@ -18,6 +18,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
         super(const ThemeInitial()) {
     on<ThemeStarted>(_onStarted);
     on<ThemeToggled>(_onToggled);
+    on<ThemeModeSelected>(_onModeSelected);
   }
 
   final GetThemeModeUseCase _getThemeModeUseCase;
@@ -43,11 +44,25 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   ) async {
     final ThemeMode nextMode =
         state.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    emit(ThemeLoading(themeMode: nextMode));
-    final result = await _updateThemeModeUseCase(nextMode);
+    await _applyMode(nextMode, emit);
+  }
+
+  Future<void> _onModeSelected(
+    ThemeModeSelected event,
+    Emitter<ThemeState> emit,
+  ) async {
+    if (event.themeMode == state.themeMode) return;
+    await _applyMode(event.themeMode, emit);
+  }
+
+  /// Applies [mode] immediately, persists it, and rolls back on failure.
+  Future<void> _applyMode(ThemeMode mode, Emitter<ThemeState> emit) async {
+    final ThemeMode previous = state.themeMode;
+    emit(ThemeLoading(themeMode: mode));
+    final result = await _updateThemeModeUseCase(mode);
     result.fold(
       (failure) => emit(
-        ThemeFailure(themeMode: state.themeMode, message: failure.message),
+        ThemeFailure(themeMode: previous, message: failure.message),
       ),
       (themeMode) => emit(ThemeSuccess(themeMode: themeMode)),
     );

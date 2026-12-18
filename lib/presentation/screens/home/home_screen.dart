@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/customer_entity.dart';
 import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
       buildWhen: (HomeState previous, HomeState current) => previous != current,
       builder: (BuildContext context, HomeState state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.palette.background,
           body: switch (state) {
             HomeLoading() => const HomeLoadingView(),
             HomeFailure() => BrandedErrorView(
@@ -122,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ? FloatingActionButton(
                   onPressed: _openBusinessAssistant,
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.textOnPrimary,
                   shape: const CircleBorder(),
                   child: const Icon(Icons.add, size: 34),
                 )
@@ -428,13 +428,13 @@ class _MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x16000000),
+            color: context.palette.shadow,
             blurRadius: 8,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -456,10 +456,10 @@ class _MetricCard extends StatelessWidget {
                     metric.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF556074),
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ),
@@ -471,10 +471,10 @@ class _MetricCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 metric.amount.toInr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF18233A),
+                  color: context.palette.textPrimary,
                   height: 1,
                 ),
               ),
@@ -497,13 +497,13 @@ class _TopCustomerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x14000000),
+            color: context.palette.shadow,
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -520,13 +520,13 @@ class _TopCustomerCard extends StatelessWidget {
                   size: 30,
                 ),
                 const SizedBox(width: AppDimensions.spaceSM),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Top Customer',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF18233A),
+                      color: context.palette.textPrimary,
                     ),
                   ),
                 ),
@@ -537,8 +537,8 @@ class _TopCustomerCard extends StatelessWidget {
                       extra: customer.details!,
                     ),
                     style: TextButton.styleFrom(
-                      backgroundColor: const Color(0xFFD8F8E2),
-                      foregroundColor: const Color(0xFF088F39),
+                      backgroundColor: context.palette.primarySoft,
+                      foregroundColor: context.palette.onPrimarySoft,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppDimensions.spaceXL,
                         vertical: AppDimensions.spaceMD,
@@ -558,18 +558,12 @@ class _TopCustomerCard extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceLG),
             Text(
               customer.name,
-              style: AppTextStyles.title.copyWith(
-                fontSize: 16,
-                color: const Color(0xFF18233A),
-              ),
+              style: context.textStyles.title.copyWith(fontSize: 16),
             ),
             const SizedBox(height: AppDimensions.spaceXS),
             Text(
               'Pending: ${customer.pendingAmount.toInr}',
-              style: AppTextStyles.bodyMuted.copyWith(
-                fontSize: 14,
-                color: const Color(0xFF5C697D),
-              ),
+              style: context.textStyles.bodyMuted.copyWith(fontSize: 14),
             ),
           ],
         ),
@@ -594,13 +588,13 @@ class _RecentTransactionsCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x14000000),
+            color: context.palette.shadow,
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -609,33 +603,35 @@ class _RecentTransactionsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Row(
+            Row(
               children: <Widget>[
-                Icon(
+                const Icon(
                   Icons.receipt_long_rounded,
                   color: AppColors.primary,
                   size: 30,
                 ),
-                SizedBox(width: AppDimensions.spaceSM),
+                const SizedBox(width: AppDimensions.spaceSM),
                 Text(
                   'Recent Transactions',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF18233A),
+                    color: context.palette.textPrimary,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppDimensions.spaceLG),
             if (visibleTransactions.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppDimensions.spaceLG),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDimensions.spaceLG,
+                ),
                 child: Text(
                   'No recent transaction found.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF5C697D),
+                    color: context.palette.textSecondary,
                   ),
                 ),
               )
@@ -644,9 +640,9 @@ class _RecentTransactionsCard extends StatelessWidget {
                 itemCount: visibleTransactions.length,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                separatorBuilder: (_, __) => const Divider(
+                separatorBuilder: (_, __) => Divider(
                   height: AppDimensions.spaceXL,
-                  color: Color(0xFFEAECEF),
+                  color: context.palette.border,
                 ),
                 itemBuilder: (BuildContext context, int index) {
                   return _CompactTransactionRow(
@@ -679,7 +675,7 @@ class _CompactTransactionRow extends StatelessWidget {
       TransactionType.expense => AppColors.expense,
       TransactionType.payment => AppColors.primary,
       TransactionType.credit => AppColors.warning,
-      TransactionType.sale => const Color(0xFF18233A),
+      TransactionType.sale => context.palette.textPrimary,
     };
 
     return Row(
@@ -692,19 +688,13 @@ class _CompactTransactionRow extends StatelessWidget {
               if (transaction.customerName.trim().isNotEmpty) ...<Widget>[
                 Text(
                   transaction.customerName,
-                  style: AppTextStyles.title.copyWith(
-                    fontSize: 16,
-                    color: const Color(0xFF18233A),
-                  ),
+                  style: context.textStyles.title.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: AppDimensions.spaceXS),
               ],
               Text(
                 _labelForType(transaction.type),
-                style: AppTextStyles.bodyMuted.copyWith(
-                  fontSize: 14,
-                  color: const Color(0xFF5C697D),
-                ),
+                style: context.textStyles.bodyMuted.copyWith(fontSize: 14),
               ),
             ],
           ),
@@ -723,10 +713,10 @@ class _CompactTransactionRow extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceXS),
             Text(
               _formatShortDate(transaction.createdAt),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
-                color: Color(0xFF7D889B),
+                color: context.palette.textSecondary,
               ),
             ),
           ],
@@ -826,16 +816,16 @@ class _TransactionsTabState extends State<_TransactionsTab> {
             ),
           ),
           if (filtered.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(AppDimensions.space3XL),
+                  padding: const EdgeInsets.all(AppDimensions.space3XL),
                   child: Text(
                     'No transactions found',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF5C697D),
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ),
@@ -909,7 +899,10 @@ class _TransactionHeader extends StatelessWidget {
           IconButton(
             onPressed: () =>
                 context.read<HomeBloc>().add(const HomeTabChanged(0)),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.textOnPrimary,
+            ),
             iconSize: 24,
             padding: const EdgeInsets.all(AppDimensions.spaceSM),
           ),
@@ -918,7 +911,7 @@ class _TransactionHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppColors.textOnPrimary,
               height: 1.2,
             ),
           ),
@@ -948,14 +941,14 @@ class _AppSearchBar extends StatelessWidget {
         horizontal: AppDimensions.spaceLG,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F7),
+        color: context.palette.surfaceAlt,
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
       ),
       child: Row(
         children: <Widget>[
-          const Icon(
+          Icon(
             Icons.search_rounded,
-            color: Color(0xFF9CA3AF),
+            color: context.palette.textMuted,
             size: 22,
           ),
           const SizedBox(width: AppDimensions.spaceSM),
@@ -965,17 +958,22 @@ class _AppSearchBar extends StatelessWidget {
               onChanged: onChanged,
               decoration: InputDecoration(
                 hintText: hintText,
-                hintStyle: const TextStyle(
-                  color: Color(0xFF9CA3AF),
+                hintStyle: TextStyle(
+                  color: context.palette.textMuted,
                   fontSize: 15,
                 ),
+                // The pill container draws the background; stop the global
+                // input theme from adding its own fill and outline inside it.
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: Color(0xFF18233A),
+                color: context.palette.textPrimary,
               ),
             ),
           ),
@@ -1021,11 +1019,10 @@ class _TransactionFilterRow extends StatelessWidget {
                   vertical: AppDimensions.spaceSM,
                 ),
                 decoration: BoxDecoration(
-                  color: isActive ? AppColors.primary : Colors.white,
+                  color: isActive ? AppColors.primary : context.palette.surface,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                   border: Border.all(
-                    color:
-                        isActive ? AppColors.primary : const Color(0xFFDDE1E7),
+                    color: isActive ? AppColors.primary : context.palette.border,
                   ),
                 ),
                 child: Text(
@@ -1033,7 +1030,9 @@ class _TransactionFilterRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                    color: isActive ? Colors.white : const Color(0xFF556074),
+                    color: isActive
+                        ? AppColors.textOnPrimary
+                        : context.palette.textSecondary,
                   ),
                 ),
               ),
@@ -1132,16 +1131,16 @@ class _CustomersTabState extends State<_CustomersTab> {
             ),
           ),
           if (filtered.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(AppDimensions.space3XL),
+                  padding: const EdgeInsets.all(AppDimensions.space3XL),
                   child: Text(
                     'No customers found',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF5C697D),
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ),
@@ -1200,7 +1199,10 @@ class _CustomersHeader extends StatelessWidget {
           IconButton(
             onPressed: () =>
                 context.read<HomeBloc>().add(const HomeTabChanged(0)),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.textOnPrimary,
+            ),
             iconSize: 24,
             padding: const EdgeInsets.all(AppDimensions.spaceSM),
           ),
@@ -1209,7 +1211,7 @@ class _CustomersHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppColors.textOnPrimary,
               height: 1.2,
             ),
           ),
@@ -1232,13 +1234,13 @@ class _CustomersSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x10000000),
+            color: context.palette.shadow,
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -1255,29 +1257,29 @@ class _CustomersSummaryCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       '$totalCustomers',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF18233A),
+                        color: context.palette.textPrimary,
                       ),
                     ),
                     const SizedBox(height: AppDimensions.spaceXXS),
-                    const Text(
+                    Text(
                       'Total Customers',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF6D7C74),
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const VerticalDivider(
+            VerticalDivider(
               width: 1,
               thickness: 1,
-              color: Color(0xFFE3E8E6),
+              color: context.palette.border,
               indent: AppDimensions.spaceLG,
               endIndent: AppDimensions.spaceLG,
             ),
@@ -1294,16 +1296,17 @@ class _CustomersSummaryCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
+                        // Orange accent, readable on light and dark surfaces.
                         color: Color(0xFFE87722),
                       ),
                     ),
                     const SizedBox(height: AppDimensions.spaceXXS),
-                    const Text(
+                    Text(
                       'Total Pending',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF6D7C74),
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ],
@@ -1335,13 +1338,14 @@ class _NotificationBell extends StatelessWidget {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
+                // Sits on the brand-green header in both themes.
                 color: const Color(0xFF08B44A),
                 borderRadius: BorderRadius.circular(36),
               ),
               alignment: Alignment.center,
               child: const Icon(
                 Icons.notifications_none_rounded,
-                color: Colors.white,
+                color: AppColors.textOnPrimary,
                 size: 24,
               ),
             ),
@@ -1354,6 +1358,7 @@ class _NotificationBell extends StatelessWidget {
                 width: 20,
                 height: 20,
                 decoration: const BoxDecoration(
+                  // Badge on the brand-green header in both themes.
                   color: Color(0xFFFF3131),
                   shape: BoxShape.circle,
                 ),
@@ -1361,7 +1366,7 @@ class _NotificationBell extends StatelessWidget {
                 child: Text(
                   count > 99 ? '99+' : '$count',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textOnPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1394,13 +1399,13 @@ class _HomeBottomNavigation extends StatelessWidget {
     ];
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.palette.surface,
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x12000000),
+            color: context.palette.shadow,
             blurRadius: 10,
-            offset: Offset(0, -2),
+            offset: const Offset(0, -2),
           ),
         ],
       ),
@@ -1413,7 +1418,7 @@ class _HomeBottomNavigation extends StatelessWidget {
               final bool isSelected = selectedIndex == index;
               final item = items[index];
               final Color color =
-                  isSelected ? AppColors.primary : const Color(0xFFA1AABA);
+                  isSelected ? AppColors.primary : context.palette.textMuted;
 
               return Expanded(
                 child: InkWell(
@@ -1508,11 +1513,11 @@ class _SettingsShortcutTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Text('Quick access', style: AppTextStyles.headline),
+                  Text('Quick access', style: context.textStyles.headline),
                   const SizedBox(height: AppDimensions.spaceSM),
-                  const Text(
+                  Text(
                     'Jump into the dedicated profile screen to manage account-level preferences.',
-                    style: AppTextStyles.bodyMuted,
+                    style: context.textStyles.bodyMuted,
                   ),
                   const SizedBox(height: AppDimensions.spaceLG),
                   FilledButton(
@@ -1832,10 +1837,10 @@ class _EmptyMetricsGrid extends StatelessWidget {
 
   static const List<(String, IconData, Color)> _items =
       <(String, IconData, Color)>[
-    ('Today\'s Sales', Icons.trending_up_rounded, Color(0xFF16C35B)),
-    ('Received', Icons.account_balance_wallet_rounded, Color(0xFF3278F6)),
-    ('Total Pending', Icons.hourglass_top_rounded, Color(0xFFFF9A1A)),
-    ('Today\'s Expense', Icons.remove_circle_outline_rounded, Color(0xFFE5484D)),
+    ('Today\'s Sales', Icons.trending_up_rounded, AppColors.primary),
+    ('Received', Icons.account_balance_wallet_rounded, AppColors.info),
+    ('Total Pending', Icons.hourglass_top_rounded, AppColors.warning),
+    ('Today\'s Expense', Icons.remove_circle_outline_rounded, AppColors.expense),
   ];
 
   @override
@@ -1869,14 +1874,14 @@ class _EmptyMetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE8EAED)),
-        boxShadow: const <BoxShadow>[
+        border: Border.all(color: context.palette.border),
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x08000000),
+            color: context.palette.shadow,
             blurRadius: 8,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1898,16 +1903,16 @@ class _EmptyMetricCard extends StatelessWidget {
                     item.$1,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFFB0B8C1),
+                      color: context.palette.textMuted,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppDimensions.spaceMD),
-            const FittedBox(
+            FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
@@ -1915,7 +1920,8 @@ class _EmptyMetricCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFFCDD2D8),
+                  // Deliberately faint placeholder amount in both themes.
+                  color: context.palette.textMuted.withValues(alpha: 0.5),
                   height: 1,
                 ),
               ),
@@ -1939,14 +1945,14 @@ class _GetStartedCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: <Color>[Color(0xFF16C35B), Color(0xFF0A9D45)],
+          colors: <Color>[AppColors.primary, AppColors.primaryDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: const Color(0xFF16C35B).withAlpha(70),
+            color: AppColors.primary.withAlpha(70),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -2083,13 +2089,13 @@ class _EmptyRecentTransactionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x14000000),
+            color: context.palette.shadow,
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -2098,17 +2104,17 @@ class _EmptyRecentTransactionsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Row(
+            Row(
               children: <Widget>[
-                Icon(Icons.receipt_long_rounded,
+                const Icon(Icons.receipt_long_rounded,
                     color: AppColors.primary, size: 30),
-                SizedBox(width: AppDimensions.spaceSM),
+                const SizedBox(width: AppDimensions.spaceSM),
                 Text(
                   'Recent Transactions',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF18233A),
+                    color: context.palette.textPrimary,
                   ),
                 ),
               ],
@@ -2120,28 +2126,31 @@ class _EmptyRecentTransactionsCard extends StatelessWidget {
                 vertical: AppDimensions.spaceXXL,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8F9FA),
+                color: context.palette.surfaceAlt,
                 borderRadius:
                     BorderRadius.circular(AppDimensions.radiusMD),
-                border: Border.all(color: const Color(0xFFE3E8E6)),
+                border: Border.all(color: context.palette.border),
               ),
-              child: const Column(
+              child: Column(
                 children: <Widget>[
-                  Text('📋', style: TextStyle(fontSize: 34)),
-                  SizedBox(height: AppDimensions.spaceMD),
+                  const Text('📋', style: TextStyle(fontSize: 34)),
+                  const SizedBox(height: AppDimensions.spaceMD),
                   Text(
                     'Abhi koi transaction nahi hai',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF556074),
+                      color: context.palette.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: AppDimensions.spaceXS),
+                  const SizedBox(height: AppDimensions.spaceXS),
                   Text(
                     'Pehla transaction add karne ke baad\nyahan dikhai dega',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: context.palette.textMuted,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -2188,7 +2197,7 @@ class _EmptySimpleTab extends StatelessWidget {
                 onPressed: () =>
                     context.read<HomeBloc>().add(const HomeTabChanged(0)),
                 icon: const Icon(Icons.arrow_back_rounded,
-                    color: Colors.white),
+                    color: AppColors.textOnPrimary),
                 iconSize: 24,
                 padding: const EdgeInsets.all(AppDimensions.spaceSM),
               ),
@@ -2197,7 +2206,7 @@ class _EmptySimpleTab extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.textOnPrimary,
                   height: 1.2,
                 ),
               ),
@@ -2214,28 +2223,32 @@ class _EmptySimpleTab extends StatelessWidget {
                   Container(
                     width: 96,
                     height: 96,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryLight,
+                    decoration: BoxDecoration(
+                      color: context.palette.primarySoft,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, size: 46, color: AppColors.primary),
+                    child: Icon(
+                      icon,
+                      size: 46,
+                      color: context.palette.onPrimarySoft,
+                    ),
                   ),
                   const SizedBox(height: AppDimensions.spaceXL),
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF18233A),
+                      color: context.palette.textPrimary,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppDimensions.spaceMD),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF6D7C74),
+                      color: context.palette.textSecondary,
                       height: 1.6,
                     ),
                     textAlign: TextAlign.center,

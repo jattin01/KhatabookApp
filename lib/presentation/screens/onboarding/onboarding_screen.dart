@@ -5,6 +5,7 @@ import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/presentation/blocs/onboarding/onboarding_bloc.dart';
 import 'package:hisabwalla/presentation/screens/onboarding/widgets/onboarding_page_card.dart';
 import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -111,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         decoration: BoxDecoration(
                           color: pageIndex == index
                               ? AppColors.primary
-                              : AppColors.primaryLight,
+                              : context.palette.primarySoft,
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusFull,
                           ),

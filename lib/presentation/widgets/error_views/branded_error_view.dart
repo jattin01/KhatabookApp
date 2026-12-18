@@ -1,5 +1,5 @@
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
 import 'package:flutter/material.dart';
@@ -33,15 +33,15 @@ class BrandedErrorView extends StatelessWidget {
               height: 160,
             ),
             const SizedBox(height: AppDimensions.spaceLG),
-            const Text(
+            Text(
               'Something went wrong',
-              style: AppTextStyles.title,
+              style: context.textStyles.title,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppDimensions.spaceSM),
             Text(
               message,
-              style: AppTextStyles.bodyMuted,
+              style: context.textStyles.bodyMuted,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppDimensions.spaceXL),

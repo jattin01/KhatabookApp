@@ -1,5 +1,5 @@
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 
 /// Shared auth header.
@@ -22,9 +22,9 @@ class AuthHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(title, style: AppTextStyles.headline),
+        Text(title, style: context.textStyles.headline),
         const SizedBox(height: AppDimensions.spaceSM),
-        Text(subtitle, style: AppTextStyles.bodyMuted),
+        Text(subtitle, style: context.textStyles.bodyMuted),
       ],
     );
   }

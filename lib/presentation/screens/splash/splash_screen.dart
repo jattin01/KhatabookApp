@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
@@ -109,11 +109,11 @@ class _SplashScreenState extends State<SplashScreen>
                 children: <Widget>[
                   AnimatedLogo(animation: _animation),
                   const SizedBox(height: AppDimensions.spaceXL),
-                  const Text('HISABWALLA', style: AppTextStyles.headline),
+                  Text('HISABWALLA', style: context.textStyles.headline),
                   const SizedBox(height: AppDimensions.spaceSM),
-                  const Text(
+                  Text(
                     AppConstants.appTagline,
-                    style: AppTextStyles.bodyMuted,
+                    style: context.textStyles.bodyMuted,
                     textAlign: TextAlign.center,
                   ),
                 ],

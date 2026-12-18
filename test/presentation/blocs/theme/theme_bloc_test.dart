@@ -81,5 +81,48 @@ void main() {
         const ThemeSuccess(themeMode: ThemeMode.dark),
       ],
     );
+
+    blocTest<ThemeBloc, ThemeState>(
+      'selecting a mode applies and persists it',
+      build: () {
+        when(() => updateThemeModeUseCase(ThemeMode.light))
+            .thenAnswer((_) async => const Right(ThemeMode.light));
+        return buildBloc();
+      },
+      act: (ThemeBloc bloc) =>
+          bloc.add(const ThemeModeSelected(ThemeMode.light)),
+      expect: () => <ThemeState>[
+        const ThemeLoading(themeMode: ThemeMode.light),
+        const ThemeSuccess(themeMode: ThemeMode.light),
+      ],
+    );
+
+    blocTest<ThemeBloc, ThemeState>(
+      'selecting the current mode does nothing',
+      build: buildBloc,
+      act: (ThemeBloc bloc) =>
+          bloc.add(const ThemeModeSelected(ThemeMode.system)),
+      expect: () => <ThemeState>[],
+      verify: (_) =>
+          verifyNever(() => updateThemeModeUseCase(ThemeMode.system)),
+    );
+
+    blocTest<ThemeBloc, ThemeState>(
+      'failed save rolls back to the previous mode',
+      build: () {
+        when(() => updateThemeModeUseCase(ThemeMode.dark))
+            .thenAnswer((_) async => const Left(CacheFailure()));
+        return buildBloc();
+      },
+      act: (ThemeBloc bloc) =>
+          bloc.add(const ThemeModeSelected(ThemeMode.dark)),
+      expect: () => <ThemeState>[
+        const ThemeLoading(themeMode: ThemeMode.dark),
+        const ThemeFailure(
+          themeMode: ThemeMode.system,
+          message: 'We could not load saved information right now.',
+        ),
+      ],
+    );
   });
 }

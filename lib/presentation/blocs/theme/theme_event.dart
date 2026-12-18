@@ -20,3 +20,15 @@ final class ThemeToggled extends ThemeEvent {
   /// Creates the event.
   const ThemeToggled();
 }
+
+/// Selects an explicit theme mode (system, light or dark).
+final class ThemeModeSelected extends ThemeEvent {
+  /// Creates the event.
+  const ThemeModeSelected(this.themeMode);
+
+  /// Mode chosen by the user.
+  final ThemeMode themeMode;
+
+  @override
+  List<Object?> get props => <Object?>[themeMode];
+}

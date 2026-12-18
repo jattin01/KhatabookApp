@@ -1,7 +1,7 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/customer_entity.dart';
 import 'package:hisabwalla/domain/entities/transaction_entity.dart';
@@ -185,7 +185,7 @@ class _CustomerSliverAppBar extends StatelessWidget {
   static const Color _orange = Color(0xFFE87722);
 
   /// Green color for the received metric.
-  static const Color _green = Color(0xFF16C35B);
+  static const Color _green = AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -198,12 +198,12 @@ class _CustomerSliverAppBar extends StatelessWidget {
         SliverAppBar(
           pinned: true,
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.textOnPrimary,
           centerTitle: true,
           title: Text(
             customer.name,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.textOnPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -220,9 +220,9 @@ class _CustomerSliverAppBar extends StatelessWidget {
             ),
             child: Material(
               elevation: 3,
-              shadowColor: Colors.black26,
+              shadowColor: context.palette.shadow,
               borderRadius: BorderRadius.circular(12),
-              color: Colors.white,
+              color: context.palette.surface,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.pagePadding,
@@ -234,9 +234,9 @@ class _CustomerSliverAppBar extends StatelessWidget {
                     // Contact line.
                     Text(
                       'Contact: ${customer.phone}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF6D7C74),
+                        color: context.palette.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -247,7 +247,7 @@ class _CustomerSliverAppBar extends StatelessWidget {
                           child: _MetricItem(
                             amount: customer.totalSale.toInr,
                             label: 'Total Sale',
-                            amountColor: Colors.black87,
+                            amountColor: context.palette.textPrimary,
                           ),
                         ),
                         Expanded(
@@ -288,7 +288,7 @@ class _CustomerSliverAppBar extends StatelessWidget {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _orange,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.textOnPrimary,
                   shape: const StadiumBorder(),
                   elevation: 0,
                 ),
@@ -344,9 +344,9 @@ class _MetricItem extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: Color(0xFF6D7C74),
+            color: context.palette.textSecondary,
           ),
         ),
       ],
@@ -432,9 +432,9 @@ class _Chip extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
-      selectedColor: AppColors.primaryLight,
-      labelStyle: AppTextStyles.label.copyWith(
-        color: selected ? AppColors.primary : null,
+      selectedColor: context.palette.primarySoft,
+      labelStyle: context.textStyles.label.copyWith(
+        color: selected ? context.palette.onPrimarySoft : null,
         fontWeight: selected ? FontWeight.w700 : null,
       ),
       onSelected: (_) => onSelected(),

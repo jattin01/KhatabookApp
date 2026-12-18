@@ -1,6 +1,8 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_palette.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +21,7 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
     return GestureDetector(
       onTap: () => context.push(
         '${RouteNames.invoice}/${transaction.id}',
@@ -30,13 +33,13 @@ class TransactionTile extends StatelessWidget {
         ),
         padding: const EdgeInsets.all(AppDimensions.spaceLG),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: palette.surface,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLG),
-          boxShadow: const <BoxShadow>[
+          boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Color(0x0F000000),
+              color: palette.shadow,
               blurRadius: 8,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -53,10 +56,10 @@ class TransactionTile extends StatelessWidget {
                   if (transaction.customerName.trim().isNotEmpty) ...<Widget>[
                     Text(
                       transaction.customerName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF18233A),
+                        color: palette.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -65,20 +68,20 @@ class TransactionTile extends StatelessWidget {
                   ],
                   Text(
                     _typeLabel(transaction.type),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF5C697D),
+                      color: palette.textSecondary,
                     ),
                   ),
                   if (transaction.subtitle.trim().isNotEmpty) ...<Widget>[
                     const SizedBox(height: AppDimensions.spaceXXS),
                     Text(
                       transaction.subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        color: Color(0xFF5C697D),
+                        color: palette.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -99,16 +102,16 @@ class TransactionTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: _amountColor(transaction.type),
+                    color: _amountColor(transaction.type, palette),
                   ),
                 ),
                 const SizedBox(height: AppDimensions.spaceXXS),
                 Text(
                   _shortDate(transaction.createdAt),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7D889B),
+                    color: palette.textSecondary,
                   ),
                 ),
               ],
@@ -127,26 +130,29 @@ class _TransactionTypeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    // Saturated accent icons read on both themes; only the soft backgrounds
+    // switch with the palette.
     final (IconData icon, Color iconColor, Color bgColor) = switch (type) {
       TransactionType.sale => (
           Icons.trending_up_rounded,
           const Color(0xFF10A943),
-          const Color(0xFFE8F8ED),
+          palette.successSoft,
         ),
       TransactionType.payment => (
           Icons.arrow_circle_down_outlined,
           const Color(0xFF2463F2),
-          const Color(0xFFE3EDFF),
+          palette.infoSoft,
         ),
       TransactionType.credit => (
           Icons.access_time_rounded,
           AppColors.warning,
-          const Color(0xFFFFF2E2),
+          palette.warningSoft,
         ),
       TransactionType.expense => (
           Icons.trending_down_rounded,
           const Color(0xFFE32121),
-          const Color(0xFFFFE9E9),
+          palette.errorSoft,
         ),
     };
 
@@ -180,8 +186,8 @@ String _formattedAmount(TransactionEntity t) {
   return '$prefix${t.amount.toInr}';
 }
 
-Color _amountColor(TransactionType type) => switch (type) {
-      TransactionType.sale => const Color(0xFF18233A),
+Color _amountColor(TransactionType type, AppPalette palette) => switch (type) {
+      TransactionType.sale => palette.textPrimary,
       TransactionType.payment => AppColors.primary,
       TransactionType.credit => AppColors.warning,
       TransactionType.expense => AppColors.expense,

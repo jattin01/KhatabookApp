@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/core/utils/invoice_pdf.dart';
@@ -200,12 +200,12 @@ class _InvoiceContent extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             invoice.invoiceNumber,
-                            style: AppTextStyles.headline,
+                            style: context.textStyles.headline,
                           ),
                           const SizedBox(height: AppDimensions.spaceXXS),
                           Text(
                             'Created: ${invoice.createdAt.displayDate}',
-                            style: AppTextStyles.bodyMuted,
+                            style: context.textStyles.bodyMuted,
                           ),
                         ],
                       ),
@@ -222,7 +222,7 @@ class _InvoiceContent extends StatelessWidget {
                         ),
                         child: Text(
                           _statusLabel(),
-                          style: AppTextStyles.label.copyWith(
+                          style: context.textStyles.label.copyWith(
                             color: _statusColor(),
                             fontWeight: FontWeight.w700,
                           ),
@@ -231,16 +231,16 @@ class _InvoiceContent extends StatelessWidget {
                     ],
                   ),
                   const Divider(height: AppDimensions.space3XL),
-                  const Text('Bill To', style: AppTextStyles.bodyMuted),
+                  Text('Bill To', style: context.textStyles.bodyMuted),
                   const SizedBox(height: AppDimensions.spaceXXS),
                   Text(
                     invoice.customerName,
-                    style: AppTextStyles.title,
+                    style: context.textStyles.title,
                   ),
                   if (invoice.customerPhone.isNotEmpty)
                     Text(
                       invoice.customerPhone,
-                      style: AppTextStyles.body,
+                      style: context.textStyles.body,
                     ),
                   if (invoice.dueDate != null) ...<Widget>[
                     const SizedBox(height: AppDimensions.spaceMD),
@@ -254,7 +254,7 @@ class _InvoiceContent extends StatelessWidget {
                         const SizedBox(width: AppDimensions.spaceXXS),
                         Text(
                           'Due: ${invoice.dueDate!.displayDate}',
-                          style: AppTextStyles.body.copyWith(
+                          style: context.textStyles.body.copyWith(
                             color: AppColors.expense,
                           ),
                         ),
@@ -269,13 +269,13 @@ class _InvoiceContent extends StatelessWidget {
 
           // ── Line items ───────────────────────────────────────────────────
           if (invoice.items.isNotEmpty) ...<Widget>[
-            const Text('Items', style: AppTextStyles.title),
+            Text('Items', style: context.textStyles.title),
             const SizedBox(height: AppDimensions.spaceMD),
             Card(
               child: Column(
                 children: <Widget>[
-                  const Padding(
-                    padding: EdgeInsets.symmetric(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: AppDimensions.spaceLG,
                       vertical: AppDimensions.spaceMD,
                     ),
@@ -283,13 +283,13 @@ class _InvoiceContent extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           flex: 5,
-                          child: Text('Item', style: AppTextStyles.label),
+                          child: Text('Item', style: context.textStyles.label),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
                             'Qty',
-                            style: AppTextStyles.label,
+                            style: context.textStyles.label,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -297,7 +297,7 @@ class _InvoiceContent extends StatelessWidget {
                           flex: 2,
                           child: Text(
                             'Rate',
-                            style: AppTextStyles.label,
+                            style: context.textStyles.label,
                             textAlign: TextAlign.end,
                           ),
                         ),
@@ -322,7 +322,7 @@ class _InvoiceContent extends StatelessWidget {
                                   flex: 5,
                                   child: Text(
                                     entry.value.name,
-                                    style: AppTextStyles.body,
+                                    style: context.textStyles.body,
                                     maxLines: 2,
                                   ),
                                 ),
@@ -330,7 +330,7 @@ class _InvoiceContent extends StatelessWidget {
                                   flex: 2,
                                   child: Text(
                                     '${entry.value.quantity}',
-                                    style: AppTextStyles.body,
+                                    style: context.textStyles.body,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -338,7 +338,7 @@ class _InvoiceContent extends StatelessWidget {
                                   flex: 2,
                                   child: Text(
                                     '₹${entry.value.rate.toStringAsFixed(0)}',
-                                    style: AppTextStyles.body,
+                                    style: context.textStyles.body,
                                     textAlign: TextAlign.end,
                                   ),
                                 ),
@@ -444,15 +444,15 @@ class _TotalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextStyle labelStyle = isTotal
-        ? AppTextStyles.title
+        ? context.textStyles.title
         : isBold
-            ? AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: color)
-            : AppTextStyles.body.copyWith(color: color);
+            ? context.textStyles.body.copyWith(fontWeight: FontWeight.w700, color: color)
+            : context.textStyles.body.copyWith(color: color);
     final TextStyle valueStyle = isTotal
-        ? AppTextStyles.headline.copyWith(color: AppColors.primary)
+        ? context.textStyles.headline.copyWith(color: AppColors.primary)
         : isBold
-            ? AppTextStyles.title.copyWith(color: color)
-            : AppTextStyles.body.copyWith(color: color);
+            ? context.textStyles.title.copyWith(color: color)
+            : context.textStyles.body.copyWith(color: color);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

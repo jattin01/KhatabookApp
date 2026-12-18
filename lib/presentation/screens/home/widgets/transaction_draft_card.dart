@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
 import 'package:hisabwalla/domain/entities/inventory_entity.dart';
 import 'package:hisabwalla/presentation/blocs/home/business_assistant_bloc.dart';
@@ -246,7 +246,7 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   Widget build(BuildContext context) {
     return Container(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.palette.surface,
             border: Border.all(color: AppColors.primary, width: 1.5),
             borderRadius: BorderRadius.circular(AppDimensions.radiusLG),
             boxShadow: [
@@ -276,21 +276,22 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
         horizontal: AppDimensions.spaceLG,
         vertical: AppDimensions.spaceMD,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: context.palette.primarySoft,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppDimensions.radiusLG - 1),
         ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.auto_awesome_outlined,
-              color: AppColors.primary, size: 18),
+          Icon(Icons.auto_awesome_outlined,
+              color: context.palette.onPrimarySoft, size: 18),
           const SizedBox(width: AppDimensions.spaceSM),
           Expanded(
             child: Text(
               'Transaction Summary',
-              style: AppTextStyles.title.copyWith(color: AppColors.primary),
+              style: context.textStyles.title
+                  .copyWith(color: context.palette.onPrimarySoft),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -303,7 +304,7 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
             ),
             child: Text(
               _draft.type.toUpperCase(),
-              style: AppTextStyles.label.copyWith(
+              style: context.textStyles.label.copyWith(
                 color: AppColors.textOnPrimary,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
@@ -334,7 +335,7 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
               label: 'Customer',
               child: Text(
                 _draft.customerName!,
-                style: AppTextStyles.title.copyWith(fontSize: 16),
+                style: context.textStyles.title.copyWith(fontSize: 16),
               ),
             ),
             const Divider(height: AppDimensions.spaceLG, thickness: 0.8),
@@ -570,7 +571,7 @@ class _ViewItemRow extends StatelessWidget {
                   Flexible(
                     child: Text(
                       item.name,
-                      style: AppTextStyles.title.copyWith(fontSize: 15),
+                      style: context.textStyles.title.copyWith(fontSize: 15),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -584,8 +585,8 @@ class _ViewItemRow extends StatelessWidget {
                 item.ratePerUnit != null
                     ? '$qty$unit × $rate'
                     : '$qty$unit',
-                style: AppTextStyles.label.copyWith(
-                  color: AppColors.textSecondary,
+                style: context.textStyles.label.copyWith(
+                  color: context.palette.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -595,7 +596,7 @@ class _ViewItemRow extends StatelessWidget {
         const SizedBox(width: AppDimensions.spaceMD),
         Text(
           '₹${item.subtotal.toStringAsFixed(0)}',
-          style: AppTextStyles.title.copyWith(fontSize: 15),
+          style: context.textStyles.title.copyWith(fontSize: 15),
         ),
       ],
     );
@@ -608,10 +609,12 @@ class _ItemBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg =
-        fromInventory ? AppColors.primaryLight : const Color(0xFFFFF3E0);
-    final Color fg =
-        fromInventory ? AppColors.primary : Colors.orange.shade700;
+    final Color bg = fromInventory
+        ? context.palette.primarySoft
+        : context.palette.warningSoft;
+    final Color fg = fromInventory
+        ? context.palette.onPrimarySoft
+        : context.palette.onWarningSoft;
     final String label = fromInventory ? 'Repeat' : 'New';
 
     return Container(
@@ -622,7 +625,7 @@ class _ItemBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.label.copyWith(
+        style: context.textStyles.label.copyWith(
           color: fg,
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -670,8 +673,8 @@ class _ProductEditCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.spaceMD),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: context.palette.surface,
+        border: Border.all(color: context.palette.border),
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
       ),
       child: Column(
@@ -687,8 +690,8 @@ class _ProductEditCard extends StatelessWidget {
               children: [
                 Text(
                   'Product ${index + 1}',
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textSecondary,
+                  style: context.textStyles.label.copyWith(
+                    color: context.palette.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -746,12 +749,12 @@ class _ProductEditCard extends StatelessWidget {
                   children: [
                     Text(
                       'Item Total',
-                      style: AppTextStyles.label
-                          .copyWith(color: AppColors.textSecondary),
+                      style: context.textStyles.label
+                          .copyWith(color: context.palette.textSecondary),
                     ),
                     Text(
                       '₹${_itemTotal.toStringAsFixed(0)}',
-                      style: AppTextStyles.title,
+                      style: context.textStyles.title,
                     ),
                   ],
                 ),
@@ -778,8 +781,8 @@ class _BulletLabel extends StatelessWidget {
         const SizedBox(width: AppDimensions.spaceXS),
         Text(
           label,
-          style: AppTextStyles.label.copyWith(
-            color: AppColors.textPrimary,
+          style: context.textStyles.label.copyWith(
+            color: context.palette.textPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -800,7 +803,7 @@ class _ViewSection extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+          style: context.textStyles.label.copyWith(color: context.palette.textSecondary),
         ),
         const SizedBox(height: 2),
         child,
@@ -823,16 +826,16 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle base = bold ? AppTextStyles.title : AppTextStyles.body;
+    final TextStyle base = bold ? context.textStyles.title : context.textStyles.body;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: base.copyWith(color: AppColors.textSecondary, fontSize: 14)),
+            style: base.copyWith(color: context.palette.textSecondary, fontSize: 14)),
         Text(
           '₹${value.toStringAsFixed(0)}',
           style: base.copyWith(
-            color: valueColor ?? AppColors.textPrimary,
+            color: valueColor ?? context.palette.textPrimary,
             fontSize: 14,
           ),
         ),
@@ -954,12 +957,12 @@ class _ProductNameField extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(item.productName, style: AppTextStyles.body),
+                          Text(item.productName, style: context.textStyles.body),
                           if (item.category != null)
                             Text(
                               item.category!,
-                              style: AppTextStyles.label
-                                  .copyWith(color: AppColors.textMuted),
+                              style: context.textStyles.label
+                                  .copyWith(color: context.palette.textMuted),
                             ),
                         ],
                       ),
@@ -994,18 +997,18 @@ class _DashedBorderButton extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceMD),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight,
+            color: context.palette.primarySoft,
             borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.add, color: AppColors.primary, size: 18),
+              Icon(Icons.add, color: context.palette.onPrimarySoft, size: 18),
               const SizedBox(width: AppDimensions.spaceXS),
               Text(
                 'Add Product',
-                style: AppTextStyles.label.copyWith(
-                  color: AppColors.primary,
+                style: context.textStyles.label.copyWith(
+                  color: context.palette.onPrimarySoft,
                   fontWeight: FontWeight.w600,
                 ),
               ),

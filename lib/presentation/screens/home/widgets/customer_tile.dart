@@ -1,6 +1,8 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/app/themes/app_palette.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/customer_entity.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,7 @@ class CustomerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isPending = customer.balance > 0;
+    final AppPalette palette = context.palette;
     return GestureDetector(
       onTap: () => context.push(
         '${RouteNames.customerDetail}/${customer.id}',
@@ -35,13 +38,13 @@ class CustomerTile extends StatelessWidget {
           vertical: AppDimensions.spaceMD,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: palette.surface,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
-          boxShadow: const <BoxShadow>[
+          boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Color(0x10000000),
+              color: palette.shadow,
               blurRadius: 6,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -51,12 +54,12 @@ class CustomerTile extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: palette.primarySoft,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusLG),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.person_outline_rounded,
-                color: AppColors.primary,
+                color: palette.onPrimarySoft,
                 size: 24,
               ),
             ),
@@ -68,10 +71,10 @@ class CustomerTile extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     customer.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF18233A),
+                      color: palette.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -79,10 +82,10 @@ class CustomerTile extends StatelessWidget {
                   const SizedBox(height: AppDimensions.spaceXXS),
                   Text(
                     customer.phone,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF6D7C74),
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],
@@ -104,21 +107,21 @@ class CustomerTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppDimensions.spaceXXS),
-                  const Text(
+                  Text(
                     'Pending',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF6D7C74),
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],
               )
             else
-              Row(
+              const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const Text(
+                  Text(
                     'Cleared',
                     style: TextStyle(
                       fontSize: 15,
@@ -126,8 +129,8 @@ class CustomerTile extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(width: AppDimensions.spaceXXS),
-                  const Icon(
+                  SizedBox(width: AppDimensions.spaceXXS),
+                  Icon(
                     Icons.check_rounded,
                     color: AppColors.primary,
                     size: 18,

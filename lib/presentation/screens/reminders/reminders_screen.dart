@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/reminder_entity.dart';
@@ -126,13 +126,13 @@ class _AutoAlertBanner extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
+                decoration: BoxDecoration(
+                  color: context.palette.primarySoft,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_active_outlined,
-                  color: AppColors.primary,
+                  color: context.palette.onPrimarySoft,
                 ),
               ),
               const SizedBox(width: AppDimensions.spaceMD),
@@ -140,20 +140,19 @@ class _AutoAlertBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text('Auto Reminders', style: AppTextStyles.title),
+                    Text('Auto Reminders', style: context.textStyles.title),
                     const SizedBox(height: AppDimensions.spaceXXS),
                     Text(
                       autoAlertsEnabled
                           ? 'Due customers ko automatically WhatsApp reminder jayega'
                           : 'Auto reminders band hain',
-                      style: AppTextStyles.bodyMuted,
+                      style: context.textStyles.bodyMuted,
                     ),
                   ],
                 ),
               ),
               Switch(
                 value: autoAlertsEnabled,
-                activeThumbColor: AppColors.primary,
                 onChanged: isUpdatingSettings
                     ? null
                     : (bool value) => context
@@ -223,11 +222,11 @@ class _ReminderCard extends StatelessWidget {
                 children: <Widget>[
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: AppColors.primaryLight,
+                    backgroundColor: context.palette.primarySoft,
                     child: Text(
                       reminder.customerName.initials,
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.primary,
+                      style: context.textStyles.label.copyWith(
+                        color: context.palette.onPrimarySoft,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -239,13 +238,13 @@ class _ReminderCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           reminder.customerName,
-                          style: AppTextStyles.title,
+                          style: context.textStyles.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           reminder.phone ?? 'WhatsApp number missing',
-                          style: AppTextStyles.bodyMuted,
+                          style: context.textStyles.bodyMuted,
                         ),
                       ],
                     ),
@@ -262,7 +261,7 @@ class _ReminderCard extends StatelessWidget {
                     ),
                     child: Text(
                       _statusLabel(),
-                      style: AppTextStyles.label.copyWith(
+                      style: context.textStyles.label.copyWith(
                         color: _statusColor(),
                       ),
                     ),
@@ -276,11 +275,11 @@ class _ReminderCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('Amount Due', style: AppTextStyles.bodyMuted),
+                        Text('Amount Due', style: context.textStyles.bodyMuted),
                         const SizedBox(height: 2),
                         Text(
                           reminder.amount.toInr,
-                          style: AppTextStyles.title,
+                          style: context.textStyles.title,
                         ),
                       ],
                     ),
@@ -291,12 +290,12 @@ class _ReminderCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           _isOverdue ? 'Overdue Since' : 'Due Date',
-                          style: AppTextStyles.bodyMuted,
+                          style: context.textStyles.bodyMuted,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           reminder.dueDate.displayDate,
-                          style: AppTextStyles.title.copyWith(
+                          style: context.textStyles.title.copyWith(
                             color: _isOverdue ? AppColors.expense : null,
                           ),
                         ),
@@ -309,7 +308,7 @@ class _ReminderCard extends StatelessWidget {
                 const SizedBox(height: AppDimensions.spaceSM),
                 Text(
                   'Last WhatsApp reminder: ${reminder.lastSentAt!.displayDateTime}',
-                  style: AppTextStyles.bodyMuted,
+                  style: context.textStyles.bodyMuted,
                 ),
               ],
               if (!reminder.canSendOnWhatsApp &&
@@ -317,7 +316,7 @@ class _ReminderCard extends StatelessWidget {
                 const SizedBox(height: AppDimensions.spaceSM),
                 Text(
                   reminder.validationMessage!,
-                  style: AppTextStyles.bodyMuted.copyWith(
+                  style: context.textStyles.bodyMuted.copyWith(
                     color: AppColors.expense,
                   ),
                 ),
@@ -340,7 +339,7 @@ class _ReminderCard extends StatelessWidget {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.textOnPrimary,
                             ),
                           )
                         : const Icon(Icons.send, size: 18),

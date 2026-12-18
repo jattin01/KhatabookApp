@@ -1,5 +1,5 @@
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -36,13 +36,13 @@ class OnboardingPageCard extends StatelessWidget {
           const SizedBox(height: AppDimensions.space3XL),
           Text(
             title,
-            style: AppTextStyles.headline,
+            style: context.textStyles.headline,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppDimensions.spaceMD),
           Text(
             subtitle,
-            style: AppTextStyles.bodyMuted,
+            style: context.textStyles.bodyMuted,
             textAlign: TextAlign.center,
           ),
         ],

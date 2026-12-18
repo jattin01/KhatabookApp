@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
 import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
 import 'package:hisabwalla/domain/entities/chat_message_entity.dart';
@@ -145,22 +145,22 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
             Container(
               width: 36,
               height: 36,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
+              decoration: BoxDecoration(
+                color: context.palette.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.smart_toy_outlined,
-                  color: AppColors.primary, size: 20),
+              child: Icon(Icons.smart_toy_outlined,
+                  color: context.palette.onPrimarySoft, size: 20),
             ),
             const SizedBox(width: AppDimensions.spaceMD),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text('Business Assistant', style: AppTextStyles.title),
+                Text('Business Assistant', style: context.textStyles.title),
                 Text(
                   'AI-powered help',
-                  style: AppTextStyles.label
-                      .copyWith(color: AppColors.textSecondary),
+                  style: context.textStyles.label
+                      .copyWith(color: context.palette.textSecondary),
                 ),
               ],
             ),
@@ -307,18 +307,18 @@ class _EditingTransactionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.orange.shade50,
+      color: context.palette.warningSoft,
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spaceLG,
         vertical: AppDimensions.spaceSM,
       ),
       child: Row(
         children: <Widget>[
-          Icon(Icons.circle, size: 8, color: Colors.orange.shade700),
+          Icon(Icons.circle, size: 8, color: context.palette.onWarningSoft),
           const SizedBox(width: AppDimensions.spaceSM),
           Text(
             'Editing transaction',
-            style: AppTextStyles.label.copyWith(color: Colors.orange.shade700),
+            style: context.textStyles.label.copyWith(color: context.palette.onWarningSoft),
           ),
         ],
       ),
@@ -335,18 +335,18 @@ class _RecordingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.red.shade50,
+      color: context.palette.errorSoft,
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spaceLG,
         vertical: AppDimensions.spaceSM,
       ),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.mic, color: Colors.red, size: 16),
+          const Icon(Icons.mic, color: AppColors.error, size: 16),
           const SizedBox(width: AppDimensions.spaceSM),
           Text(
             'Recording… tap mic to send',
-            style: AppTextStyles.label.copyWith(color: Colors.red),
+            style: context.textStyles.label.copyWith(color: AppColors.error),
           ),
         ],
       ),
@@ -391,11 +391,11 @@ class _ChatBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               if (!isUser) ...<Widget>[
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 16,
-                  backgroundColor: AppColors.primaryLight,
+                  backgroundColor: context.palette.primarySoft,
                   child: Icon(Icons.smart_toy_outlined,
-                      size: 16, color: AppColors.primary),
+                      size: 16, color: context.palette.onPrimarySoft),
                 ),
                 const SizedBox(width: AppDimensions.spaceSM),
               ],
@@ -437,8 +437,8 @@ class _ChatBubble extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       message.createdAt.displayTime,
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.textSecondary,
+                      style: context.textStyles.label.copyWith(
+                        color: context.palette.textSecondary,
                         fontSize: 10,
                       ),
                     ),
@@ -511,7 +511,7 @@ class _BubbleContent extends StatelessWidget {
           const SizedBox(width: AppDimensions.spaceSM),
           Text(
             isPlaying ? 'Playing…' : 'Voice message',
-            style: AppTextStyles.body.copyWith(color: textColor),
+            style: context.textStyles.body.copyWith(color: textColor),
           ),
         ],
       );
@@ -531,7 +531,7 @@ class _BubbleContent extends StatelessWidget {
               const SizedBox(width: 3),
               Text(
                 message.createdAt.displayDateTime,
-                style: AppTextStyles.label.copyWith(
+                style: context.textStyles.label.copyWith(
                   color: textColor.withOpacity(0.5),
                   fontSize: 10,
                 ),
@@ -544,7 +544,7 @@ class _BubbleContent extends StatelessWidget {
         // Reply text
         Text(
           message.text,
-          style: AppTextStyles.body.copyWith(color: textColor),
+          style: context.textStyles.body.copyWith(color: textColor),
         ),
 
         // Transaction cards (recorded transactions)
@@ -573,20 +573,20 @@ class _BubbleContent extends StatelessWidget {
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.12),
+              color: AppColors.warning.withOpacity(0.12),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
-              border: Border.all(color: Colors.orange.withOpacity(0.5)),
+              border: Border.all(color: AppColors.warning.withOpacity(0.5)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Icon(Icons.inventory_2_outlined,
-                    size: 12, color: Colors.orange.shade700),
+                    size: 12, color: context.palette.onWarningSoft),
                 const SizedBox(width: 4),
                 Text(
                   'Action needed — check below',
-                  style: AppTextStyles.label.copyWith(
-                    color: Colors.orange.shade700,
+                  style: context.textStyles.label.copyWith(
+                    color: context.palette.onWarningSoft,
                     fontSize: 11,
                   ),
                 ),
@@ -613,7 +613,7 @@ class _BubbleContent extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   isPlaying ? 'Stop' : 'Listen',
-                  style: AppTextStyles.label.copyWith(color: textColor),
+                  style: context.textStyles.label.copyWith(color: textColor),
                 ),
               ],
             ),
@@ -636,9 +636,9 @@ class _TransactionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.spaceSM),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -649,9 +649,9 @@ class _TransactionCard extends StatelessWidget {
               horizontal: AppDimensions.spaceMD,
               vertical: AppDimensions.spaceSM,
             ),
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              color: context.palette.primarySoft,
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusMD),
                 topRight: Radius.circular(AppDimensions.radiusMD),
               ),
@@ -659,12 +659,12 @@ class _TransactionCard extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Icon(_typeIcon(transaction.type),
-                    size: 16, color: AppColors.primary),
+                    size: 16, color: context.palette.onPrimarySoft),
                 const SizedBox(width: AppDimensions.spaceXS),
                 Text(
                   transaction.type.toUpperCase(),
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.primary,
+                  style: context.textStyles.label.copyWith(
+                    color: context.palette.onPrimarySoft,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
                   ),
@@ -689,7 +689,7 @@ class _TransactionCard extends StatelessWidget {
                   _DetailRow(
                     label: 'Total',
                     value: _fmt(transaction.totalAmount!),
-                    valueColor: AppColors.textPrimary,
+                    valueColor: context.palette.textPrimary,
                     bold: true,
                   ),
                 if (transaction.amountPaid != null)
@@ -713,7 +713,7 @@ class _TransactionCard extends StatelessWidget {
                     valueColor: AppColors.warning,
                   ),
                 if (transaction.isCredit)
-                  _DetailRow(
+                  const _DetailRow(
                     label: 'Type',
                     value: 'Credit',
                     valueColor: AppColors.info,
@@ -724,7 +724,7 @@ class _TransactionCard extends StatelessWidget {
 
           // Items
           if (transaction.items.isNotEmpty) ...<Widget>[
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.palette.border),
             Padding(
               padding: const EdgeInsets.all(AppDimensions.spaceMD),
               child: Column(
@@ -732,11 +732,11 @@ class _TransactionCard extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'ITEMS',
-                    style: AppTextStyles.label.copyWith(
+                    style: context.textStyles.label.copyWith(
                       fontSize: 10,
                       letterSpacing: 0.8,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                   const SizedBox(height: AppDimensions.spaceXS),
@@ -748,20 +748,20 @@ class _TransactionCard extends StatelessWidget {
 
           // Note
           if (transaction.note != null && transaction.note!.isNotEmpty) ...<Widget>[
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.palette.border),
             Padding(
               padding: const EdgeInsets.all(AppDimensions.spaceMD),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Icon(Icons.notes_outlined,
-                      size: 14, color: AppColors.textSecondary),
+                  Icon(Icons.notes_outlined,
+                      size: 14, color: context.palette.textSecondary),
                   const SizedBox(width: AppDimensions.spaceXS),
                   Expanded(
                     child: Text(
                       transaction.note!,
-                      style: AppTextStyles.label
-                          .copyWith(color: AppColors.textSecondary),
+                      style: context.textStyles.label
+                          .copyWith(color: context.palette.textSecondary),
                     ),
                   ),
                 ],
@@ -798,23 +798,23 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color bg, Color fg, IconData icon) = switch (status.toLowerCase()) {
       'recorded' || 'completed' => (
-          const Color(0xFFDCF7E7),
-          AppColors.success,
+          context.palette.primarySoft,
+          context.palette.onPrimarySoft,
           Icons.check_circle_outline,
         ),
       'pending' => (
-          const Color(0xFFFFF3E0),
+          context.palette.warningSoft,
           AppColors.warning,
           Icons.pending_outlined,
         ),
       'failed' => (
-          const Color(0xFFFFEBEE),
+          context.palette.errorSoft,
           AppColors.error,
           Icons.cancel_outlined,
         ),
       _ => (
-          AppColors.surfaceAlt,
-          AppColors.textSecondary,
+          context.palette.surfaceAlt,
+          context.palette.textSecondary,
           Icons.info_outline,
         ),
     };
@@ -832,7 +832,7 @@ class _StatusChip extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             status[0].toUpperCase() + status.substring(1),
-            style: AppTextStyles.label.copyWith(color: fg, fontSize: 11),
+            style: context.textStyles.label.copyWith(color: fg, fontSize: 11),
           ),
         ],
       ),
@@ -863,14 +863,14 @@ class _DetailRow extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+              style: context.textStyles.label.copyWith(color: context.palette.textSecondary),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: AppTextStyles.label.copyWith(
-                color: valueColor ?? AppColors.textPrimary,
+              style: context.textStyles.label.copyWith(
+                color: valueColor ?? context.palette.textPrimary,
                 fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
@@ -903,17 +903,17 @@ class _ItemRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.circle, size: 5, color: AppColors.textSecondary),
+          Icon(Icons.circle, size: 5, color: context.palette.textSecondary),
           const SizedBox(width: AppDimensions.spaceSM),
           Expanded(
             child: Text(
               item.name,
-              style: AppTextStyles.label.copyWith(color: AppColors.textPrimary),
+              style: context.textStyles.label.copyWith(color: context.palette.textPrimary),
             ),
           ),
           Text(
             '$qty$unit × ₹$rate = ₹$sub',
-            style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+            style: context.textStyles.label.copyWith(color: context.palette.textSecondary),
           ),
         ],
       ),
@@ -946,7 +946,7 @@ class _ClarificationBanner extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTextStyles.label.copyWith(color: AppColors.warning),
+              style: context.textStyles.label.copyWith(color: AppColors.warning),
             ),
           ),
         ],
@@ -968,11 +968,11 @@ class _TypingIndicator extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          const CircleAvatar(
+          CircleAvatar(
             radius: 16,
-            backgroundColor: AppColors.primaryLight,
+            backgroundColor: context.palette.primarySoft,
             child: Icon(Icons.smart_toy_outlined,
-                size: 16, color: AppColors.primary),
+                size: 16, color: context.palette.onPrimarySoft),
           ),
           const SizedBox(width: AppDimensions.spaceSM),
           Container(
@@ -1014,8 +1014,8 @@ class _Dot extends StatelessWidget {
     return Container(
       width: 6,
       height: 6,
-      decoration: const BoxDecoration(
-        color: AppColors.textSecondary,
+      decoration: BoxDecoration(
+        color: context.palette.textSecondary,
         shape: BoxShape.circle,
       ),
     );
@@ -1055,7 +1055,7 @@ class _CustomerSelectionWidget extends StatelessWidget {
                 const SizedBox(width: AppDimensions.spaceXS),
                 Text(
                   'Sahi customer select karo:',
-                  style: AppTextStyles.label.copyWith(
+                  style: context.textStyles.label.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1079,23 +1079,23 @@ class _CustomerSelectionWidget extends StatelessWidget {
                 vertical: AppDimensions.spaceMD,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.palette.surface,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
                 border: Border.all(
-                  color: AppColors.textSecondary.withOpacity(0.4),
+                  color: context.palette.textSecondary.withOpacity(0.4),
                   style: BorderStyle.solid,
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const Icon(Icons.person_add_outlined,
-                      size: 16, color: AppColors.textSecondary),
+                  Icon(Icons.person_add_outlined,
+                      size: 16, color: context.palette.textSecondary),
                   const SizedBox(width: AppDimensions.spaceXS),
                   Text(
                     'Doosra customer (list mein nahi hai)',
-                    style: AppTextStyles.label
-                        .copyWith(color: AppColors.textSecondary),
+                    style: context.textStyles.label
+                        .copyWith(color: context.palette.textSecondary),
                   ),
                 ],
               ),
@@ -1132,7 +1132,7 @@ class _CandidateButton extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: AppDimensions.spaceSM),
         padding: const EdgeInsets.all(AppDimensions.spaceMD),
         decoration: BoxDecoration(
-          color: AppColors.primaryLight,
+          color: context.palette.primarySoft,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
           border: Border.all(color: AppColors.primary.withOpacity(0.35)),
         ),
@@ -1151,31 +1151,31 @@ class _CandidateButton extends StatelessWidget {
                   Text(
                     candidate.name,
                     style:
-                        AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                        context.textStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: <Widget>[
-                      const Icon(Icons.phone_outlined,
-                          size: 13, color: AppColors.textSecondary),
+                      Icon(Icons.phone_outlined,
+                          size: 13, color: context.palette.textSecondary),
                       const SizedBox(width: 3),
                       Text(
                         _fmtPhone(candidate.phone),
-                        style: AppTextStyles.label
-                            .copyWith(color: AppColors.textSecondary),
+                        style: context.textStyles.label
+                            .copyWith(color: context.palette.textSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: <Widget>[
-                      const Icon(Icons.account_balance_wallet_outlined,
-                          size: 13, color: AppColors.textSecondary),
+                      Icon(Icons.account_balance_wallet_outlined,
+                          size: 13, color: context.palette.textSecondary),
                       const SizedBox(width: 3),
                       Text(
                         'Baaki: ${_fmtPending(candidate.pending)}',
-                        style: AppTextStyles.label
-                            .copyWith(color: AppColors.textSecondary),
+                        style: context.textStyles.label
+                            .copyWith(color: context.palette.textSecondary),
                       ),
                     ],
                   ),
@@ -1183,13 +1183,13 @@ class _CandidateButton extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: <Widget>[
-                        const Icon(Icons.auto_awesome_outlined,
-                            size: 13, color: AppColors.primary),
+                        Icon(Icons.auto_awesome_outlined,
+                            size: 13, color: context.palette.onPrimarySoft),
                         const SizedBox(width: 3),
                         Text(
                           'MuRIL match: ${(candidate.similarityScore! * 100).round()}%',
-                          style: AppTextStyles.label
-                              .copyWith(color: AppColors.primary),
+                          style: context.textStyles.label
+                              .copyWith(color: context.palette.onPrimarySoft),
                         ),
                       ],
                     ),
@@ -1197,7 +1197,7 @@ class _CandidateButton extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.primary),
+            Icon(Icons.chevron_right, color: context.palette.onPrimarySoft),
           ],
         ),
       ),
@@ -1239,7 +1239,7 @@ class _CustomerVerificationWidget extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
           border: Border.all(
             color: AppColors.primary.withOpacity(0.5),
@@ -1256,22 +1256,22 @@ class _CustomerVerificationWidget extends StatelessWidget {
                 horizontal: AppDimensions.spaceMD,
                 vertical: AppDimensions.spaceSM,
               ),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: context.palette.primarySoft,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(AppDimensions.radiusMD),
                   topRight: Radius.circular(AppDimensions.radiusMD),
                 ),
               ),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.verified_user_outlined,
-                      size: 14, color: AppColors.primary),
+                  Icon(Icons.verified_user_outlined,
+                      size: 14, color: context.palette.onPrimarySoft),
                   const SizedBox(width: AppDimensions.spaceXS),
                   Text(
                     'Confirm karo — sahi customer hai?',
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.primary,
+                    style: context.textStyles.label.copyWith(
+                      color: context.palette.onPrimarySoft,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1284,11 +1284,11 @@ class _CustomerVerificationWidget extends StatelessWidget {
               padding: const EdgeInsets.all(AppDimensions.spaceMD),
               child: Row(
                 children: <Widget>[
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 22,
-                    backgroundColor: AppColors.primaryLight,
+                    backgroundColor: context.palette.primarySoft,
                     child: Icon(Icons.person,
-                        size: 22, color: AppColors.primary),
+                        size: 22, color: context.palette.onPrimarySoft),
                   ),
                   const SizedBox(width: AppDimensions.spaceMD),
                   Expanded(
@@ -1297,7 +1297,7 @@ class _CustomerVerificationWidget extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           candidate.name,
-                          style: AppTextStyles.body.copyWith(
+                          style: context.textStyles.body.copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),
@@ -1311,15 +1311,15 @@ class _CustomerVerificationWidget extends StatelessWidget {
                                   : Icons.phone_disabled_outlined,
                               size: 14,
                               color: hasPhone
-                                  ? AppColors.textSecondary
+                                  ? context.palette.textSecondary
                                   : AppColors.error,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               phone,
-                              style: AppTextStyles.label.copyWith(
+                              style: context.textStyles.label.copyWith(
                                 color: hasPhone
-                                    ? AppColors.textPrimary
+                                    ? context.palette.textPrimary
                                     : AppColors.error,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1329,13 +1329,13 @@ class _CustomerVerificationWidget extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: <Widget>[
-                            const Icon(Icons.account_balance_wallet_outlined,
-                                size: 14, color: AppColors.textSecondary),
+                            Icon(Icons.account_balance_wallet_outlined,
+                                size: 14, color: context.palette.textSecondary),
                             const SizedBox(width: 4),
                             Text(
                               'Baaki: ${_fmtPending(candidate.pending)}',
-                              style: AppTextStyles.label
-                                  .copyWith(color: AppColors.textSecondary),
+                              style: context.textStyles.label
+                                  .copyWith(color: context.palette.textSecondary),
                             ),
                           ],
                         ),
@@ -1355,13 +1355,13 @@ class _CustomerVerificationWidget extends StatelessWidget {
                 hasPhone
                     ? 'Upar diya naam aur mobile number verify karke confirm karo.'
                     : 'Is customer ka phone number registered nahi hai.',
-                style: AppTextStyles.label
-                    .copyWith(color: AppColors.textSecondary),
+                style: context.textStyles.label
+                    .copyWith(color: context.palette.textSecondary),
               ),
             ),
             const SizedBox(height: AppDimensions.spaceMD),
 
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.palette.border),
 
             // Action buttons
             Padding(
@@ -1467,7 +1467,7 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
           border: Border.all(color: AppColors.primary.withOpacity(0.35)),
         ),
@@ -1481,22 +1481,22 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
                 horizontal: AppDimensions.spaceMD,
                 vertical: AppDimensions.spaceSM,
               ),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: context.palette.primarySoft,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(AppDimensions.radiusMD),
                   topRight: Radius.circular(AppDimensions.radiusMD),
                 ),
               ),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.person_add_outlined,
-                      size: 14, color: AppColors.primary),
+                  Icon(Icons.person_add_outlined,
+                      size: 14, color: context.palette.onPrimarySoft),
                   const SizedBox(width: AppDimensions.spaceXS),
                   Text(
                     'Customer ki details bhariye',
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.primary,
+                    style: context.textStyles.label.copyWith(
+                      color: context.palette.onPrimarySoft,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1614,7 +1614,7 @@ class _LanguageChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: context.palette.primarySoft,
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
         border: Border.all(
             color: AppColors.primary.withValues(alpha: 0.3)),
@@ -1622,13 +1622,13 @@ class _LanguageChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.language_outlined,
-              size: 12, color: AppColors.primary),
+          Icon(Icons.language_outlined,
+              size: 12, color: context.palette.onPrimarySoft),
           const SizedBox(width: 3),
           Text(
             _label(language),
-            style: AppTextStyles.label
-                .copyWith(color: AppColors.primary, fontSize: 11),
+            style: context.textStyles.label
+                .copyWith(color: context.palette.onPrimarySoft, fontSize: 11),
           ),
         ],
       ),
@@ -1664,8 +1664,8 @@ class _QuickReplyBar extends StatelessWidget {
         itemBuilder: (context, index) {
           final (label, message) = _chips[index];
           return ActionChip(
-            label: Text(label, style: AppTextStyles.label),
-            backgroundColor: AppColors.primaryLight,
+            label: Text(label, style: context.textStyles.label),
+            backgroundColor: context.palette.primarySoft,
             side: BorderSide(color: AppColors.primary.withOpacity(0.4)),
             shape: const StadiumBorder(),
             onPressed: () => onTap(message),
@@ -1711,8 +1711,8 @@ class _InputBar extends StatelessWidget {
                 onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
                   hintText: 'Kuch bhi poochein…',
-                  hintStyle: AppTextStyles.body
-                      .copyWith(color: AppColors.textSecondary),
+                  hintStyle: context.textStyles.body
+                      .copyWith(color: context.palette.textSecondary),
                   border: OutlineInputBorder(
                     borderRadius:
                         BorderRadius.circular(AppDimensions.radiusXL),
@@ -1733,9 +1733,9 @@ class _InputBar extends StatelessWidget {
               heroTag: 'mic_fab',
               onPressed: onMicTap,
               backgroundColor:
-                  isRecording ? Colors.red : AppColors.primaryLight,
+                  isRecording ? AppColors.error : context.palette.primarySoft,
               foregroundColor:
-                  isRecording ? Colors.white : AppColors.primary,
+                  isRecording ? Colors.white : context.palette.onPrimarySoft,
               child: Icon(isRecording ? Icons.stop : Icons.mic),
             ),
             const SizedBox(width: AppDimensions.spaceSM),
@@ -1867,9 +1867,9 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
-          border: Border.all(color: Colors.orange.withOpacity(0.6)),
+          border: Border.all(color: AppColors.warning.withOpacity(0.6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1882,7 +1882,7 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                 vertical: AppDimensions.spaceSM,
               ),
               decoration: BoxDecoration(
-                color: Colors.orange.shade50,
+                color: context.palette.warningSoft,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(AppDimensions.radiusMD),
                   topRight: Radius.circular(AppDimensions.radiusMD),
@@ -1891,7 +1891,7 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
               child: Row(
                 children: <Widget>[
                   Icon(Icons.inventory_2_outlined,
-                      size: 14, color: Colors.orange.shade700),
+                      size: 14, color: context.palette.onWarningSoft),
                   const SizedBox(width: AppDimensions.spaceXS),
                   Text(
                     widget.products.length == 1
@@ -1899,8 +1899,8 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                             ? widget.products.first.message
                             : 'Product inventory mein nahi mila')
                         : 'Kuch products inventory mein nahi mile',
-                    style: AppTextStyles.label.copyWith(
-                      color: Colors.orange.shade700,
+                    style: context.textStyles.label.copyWith(
+                      color: context.palette.onWarningSoft,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1917,7 +1917,7 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
               return Column(
                 children: <Widget>[
                   if (index > 0)
-                    const Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: context.palette.border),
                   Padding(
                     padding: const EdgeInsets.all(AppDimensions.spaceMD),
                     child: Column(
@@ -1937,25 +1937,25 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                                     product.productNameRaw.isNotEmpty
                                         ? product.productNameRaw
                                         : product.productName,
-                                    style: AppTextStyles.body.copyWith(
+                                    style: context.textStyles.body.copyWith(
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: context.palette.textPrimary,
                                     ),
                                   ),
                                   if (product.productNameRaw.toLowerCase() !=
                                       product.productName.toLowerCase())
                                     Text(
                                       'Searching as: ${product.productName}',
-                                      style: AppTextStyles.label.copyWith(
-                                        color: AppColors.textSecondary,
+                                      style: context.textStyles.label.copyWith(
+                                        color: context.palette.textSecondary,
                                       ),
                                     ),
                                   if (widget.products.length > 1 &&
                                       product.message.isNotEmpty)
                                     Text(
                                       product.message,
-                                      style: AppTextStyles.label.copyWith(
-                                        color: Colors.orange.shade700,
+                                      style: context.textStyles.label.copyWith(
+                                        color: context.palette.onWarningSoft,
                                       ),
                                     ),
                                 ],
@@ -1974,9 +1974,9 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                                 icon: const Icon(Icons.skip_next, size: 14),
                                 label: const Text('Skip karo'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.textSecondary,
-                                  side: const BorderSide(
-                                      color: AppColors.border),
+                                  foregroundColor: context.palette.textSecondary,
+                                  side: BorderSide(
+                                      color: context.palette.border),
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 8),
                                   shape: RoundedRectangleBorder(
@@ -2046,7 +2046,7 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                               ),
                               isDense: true,
                               filled: true,
-                              fillColor: AppColors.surfaceAlt,
+                              fillColor: context.palette.surfaceAlt,
                             ),
                           ),
                           const SizedBox(height: AppDimensions.spaceSM),
@@ -2142,3 +2142,4 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
     );
   }
 }
+

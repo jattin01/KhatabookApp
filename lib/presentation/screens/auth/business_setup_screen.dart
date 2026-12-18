@@ -1,7 +1,7 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
 import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
@@ -94,22 +94,22 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
                   Container(
                     width: 64,
                     height: 64,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryLight,
+                    decoration: BoxDecoration(
+                      color: context.palette.primarySoft,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.store_outlined,
-                      color: AppColors.primary,
+                      color: context.palette.onPrimarySoft,
                       size: 32,
                     ),
                   ),
                   const SizedBox(height: AppDimensions.spaceXXL),
-                  const Text('Profile Setup', style: AppTextStyles.display),
+                  Text('Profile Setup', style: context.textStyles.display),
                   const SizedBox(height: AppDimensions.spaceSM),
-                  const Text(
+                  Text(
                     'Apna naam, business ka naam, aur optional location batayein',
-                    style: AppTextStyles.bodyMuted,
+                    style: context.textStyles.bodyMuted,
                   ),
                   const SizedBox(height: AppDimensions.space3XL),
                   ValueListenableBuilder<AutovalidateMode>(
@@ -163,7 +163,7 @@ class _BusinessSetupScreenState extends State<BusinessSetupScreen> {
                               },
                             ),
                             const SizedBox(height: AppDimensions.spaceXXL),
-                            const Text('Shop Type', style: AppTextStyles.label),
+                            Text('Shop Type', style: context.textStyles.label),
                             const SizedBox(height: AppDimensions.spaceSM),
                             _ShopTypeSelector(
                               selected: _selectedShopType,
@@ -228,7 +228,9 @@ class _ShopTypeSelector extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primary : AppColors.primaryLight,
+              color: isSelected
+                  ? AppColors.primary
+                  : context.palette.primarySoft,
               borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
               border: Border.all(
                 color: isSelected ? AppColors.primary : Colors.transparent,
@@ -240,13 +242,17 @@ class _ShopTypeSelector extends StatelessWidget {
                 Icon(
                   shop['icon'] as IconData,
                   size: 16,
-                  color: isSelected ? Colors.white : AppColors.primary,
+                  color: isSelected
+                      ? AppColors.textOnPrimary
+                      : context.palette.onPrimarySoft,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   shop['label'] as String,
-                  style: AppTextStyles.body.copyWith(
-                    color: isSelected ? Colors.white : AppColors.primary,
+                  style: context.textStyles.body.copyWith(
+                    color: isSelected
+                      ? AppColors.textOnPrimary
+                      : context.palette.onPrimarySoft,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
@@ -276,16 +282,16 @@ class _FeatureBullet extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
+              color: context.palette.primarySoft,
               borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
             ),
-            child: Icon(icon, color: AppColors.primary, size: 18),
+            child: Icon(icon, color: context.palette.onPrimarySoft, size: 18),
           ),
           const SizedBox(width: AppDimensions.spaceMD),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(text, style: AppTextStyles.body),
+              child: Text(text, style: context.textStyles.body),
             ),
           ),
         ],

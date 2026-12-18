@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
@@ -135,7 +135,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          foregroundColor: AppColors.textPrimary,
+          foregroundColor: context.palette.textPrimary,
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -148,18 +148,17 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Text('OTP Verify karein', style: AppTextStyles.display),
+                  Text('OTP Verify karein', style: context.textStyles.display),
                   const SizedBox(height: AppDimensions.spaceSM),
                   RichText(
                     text: TextSpan(
-                      style: AppTextStyles.bodyMuted,
+                      style: context.textStyles.bodyMuted,
                       children: <TextSpan>[
                         const TextSpan(text: '6 digit ka code daalen — '),
                         TextSpan(
                           text: '+91 ${_formatPhone(widget.phone)}',
-                          style: AppTextStyles.body.copyWith(
+                          style: context.textStyles.body.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -192,7 +191,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                         if (seconds > 0) {
                           return Text(
                             'Resend in ${seconds}s',
-                            style: AppTextStyles.label,
+                            style: context.textStyles.label,
                           );
                         }
                         return TextButton(
@@ -273,7 +272,9 @@ class _OtpBoxRow extends StatelessWidget {
               const SizedBox(height: AppDimensions.spaceSM),
               Text(
                 error,
-                style: AppTextStyles.label.copyWith(color: AppColors.error),
+                style: context.textStyles.label.copyWith(
+                  color: AppColors.error,
+                ),
               ),
             ],
           ],
@@ -327,17 +328,17 @@ class _OtpBox extends StatelessWidget {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
               borderSide: BorderSide(
-                color: hasError ? AppColors.error : AppColors.border,
+                color: hasError ? AppColors.error : context.palette.border,
                 width: 1.5,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
               borderSide:
-                  const BorderSide(color: AppColors.primary, width: 2),
+                  BorderSide(color: context.colors.primary, width: 2),
             ),
           ),
-          style: AppTextStyles.headline,
+          style: context.textStyles.headline,
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/reminder_message_builder.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/customer_entity.dart';
@@ -69,19 +70,19 @@ class _PaymentReminderScreenState extends State<PaymentReminderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: context.palette.background,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textOnPrimary,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: AppColors.textOnPrimary),
         title: const Text(
           'Payment Reminder',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
       ),
@@ -157,43 +158,43 @@ class _SendingToCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.spaceLG),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x10000000),
+            color: context.palette.shadow,
             blurRadius: 8,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
+          Text(
             'Sending to:',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Color(0xFF6D7C74),
+              color: context.palette.textSecondary,
             ),
           ),
           const SizedBox(height: AppDimensions.spaceSM),
           Text(
             customer.name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF18233A),
+              color: context.palette.textPrimary,
             ),
           ),
           const SizedBox(height: AppDimensions.spaceXXS),
           Text(
             customer.phone,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: Color(0xFF6D7C74),
+              color: context.palette.textSecondary,
             ),
           ),
         ],
@@ -221,7 +222,7 @@ class _MessagePreviewCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.spaceLG),
       decoration: BoxDecoration(
-        color: const Color(0xFFEDF7F1),
+        color: context.palette.successSoft,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
         border: Border.all(color: AppColors.primary, width: 1),
       ),
@@ -237,13 +238,13 @@ class _MessagePreviewCard extends StatelessWidget {
                 size: 22,
               ),
               const SizedBox(width: AppDimensions.spaceSM),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'WhatsApp Message Preview',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF18233A),
+                    color: context.palette.textPrimary,
                   ),
                 ),
               ),
@@ -278,10 +279,10 @@ class _MessagePreviewCard extends StatelessWidget {
           Container(
             constraints: const BoxConstraints(minHeight: 160),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.palette.surface,
               borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
               border: Border.all(
-                color: const Color(0xFFCDE9D8),
+                color: context.palette.border,
                 width: 1,
               ),
             ),
@@ -291,9 +292,9 @@ class _MessagePreviewCard extends StatelessWidget {
               readOnly: !isEditing,
               maxLines: null,
               minLines: 7,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: Color(0xFF18233A),
+                color: context.palette.textPrimary,
                 height: 1.6,
               ),
               decoration: const InputDecoration(
@@ -335,7 +336,7 @@ class _WhatsAppButton extends StatelessWidget {
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.textOnPrimary,
                 ),
               )
             : Icon(
@@ -357,7 +358,7 @@ class _WhatsAppButton extends StatelessWidget {
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.textOnPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
@@ -378,7 +379,7 @@ class _ValidationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.spaceMD),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF3F1),
+        color: context.palette.errorSoft,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
         border: Border.all(color: AppColors.expense.withAlpha(80)),
       ),
@@ -390,8 +391,8 @@ class _ValidationCard extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Color(0xFF7A281B),
+              style: TextStyle(
+                color: context.palette.onErrorSoft,
                 height: 1.4,
               ),
             ),
@@ -415,8 +416,8 @@ class _CancelButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFEEEEEE),
-          foregroundColor: const Color(0xFF18233A),
+          backgroundColor: context.palette.surfaceAlt,
+          foregroundColor: context.palette.textPrimary,
           elevation: 0,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(

@@ -1,13 +1,15 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/auth_session_entity.dart';
 import 'package:hisabwalla/domain/entities/user_entity.dart';
 import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
 import 'package:hisabwalla/presentation/blocs/profile/profile_bloc.dart';
+import 'package:hisabwalla/presentation/blocs/theme/theme_bloc.dart';
+import 'package:hisabwalla/presentation/screens/profile/widgets/appearance_sheet.dart';
 import 'package:hisabwalla/presentation/screens/profile/widgets/profile_loading_view.dart';
 import 'package:hisabwalla/presentation/widgets/error_views/branded_error_view.dart';
 import 'package:flutter/material.dart';
@@ -76,7 +78,7 @@ class _ProfileContent extends StatelessWidget {
         const SizedBox(height: AppDimensions.spaceLG),
         const _SectionLabel(label: 'Business'),
         _SettingsGroup(
-          items: <_SettingsTile>[
+          items: <Widget>[
             _SettingsTile(
               icon: Icons.store_outlined,
               label: 'My Business',
@@ -96,7 +98,8 @@ class _ProfileContent extends StatelessWidget {
         const SizedBox(height: AppDimensions.spaceLG),
         const _SectionLabel(label: 'App'),
         _SettingsGroup(
-          items: <_SettingsTile>[
+          items: <Widget>[
+            const _AppearanceTile(),
             _SettingsTile(
               icon: Icons.notifications_outlined,
               label: 'Notifications',
@@ -114,7 +117,7 @@ class _ProfileContent extends StatelessWidget {
         const SizedBox(height: AppDimensions.spaceLG),
         const _SectionLabel(label: 'Support'),
         _SettingsGroup(
-          items: <_SettingsTile>[
+          items: <Widget>[
             _SettingsTile(
               icon: Icons.help_outline,
               label: 'Help & Support',
@@ -176,9 +179,6 @@ class _ProfileContent extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => _BusinessDetailsSheet(user: user),
     );
   }
@@ -254,10 +254,14 @@ class _BusinessDetailsSheet extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: context.palette.primarySoft,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
-                child: const Icon(Icons.store, color: AppColors.primary, size: 28),
+                child: Icon(
+                  Icons.store,
+                  color: context.palette.onPrimarySoft,
+                  size: 28,
+                ),
               ),
               const SizedBox(width: AppDimensions.spaceMD),
               Expanded(
@@ -268,10 +272,10 @@ class _BusinessDetailsSheet extends StatelessWidget {
                       user.businessName?.isNotEmpty == true
                           ? user.businessName!
                           : 'My Business',
-                      style: AppTextStyles.headline,
+                      style: context.textStyles.headline,
                     ),
                     if (shopLabel.isNotEmpty)
-                      Text(shopLabel, style: AppTextStyles.bodyMuted),
+                      Text(shopLabel, style: context.textStyles.bodyMuted),
                   ],
                 ),
               ),
@@ -309,8 +313,8 @@ class _BusinessDetailsSheet extends StatelessWidget {
             label: 'WhatsApp Reminders',
             value: user.whatsappRemindersEnabled ? 'Enabled' : 'Disabled',
             valueColor: user.whatsappRemindersEnabled
-                ? Colors.green
-                : AppColors.textMuted,
+                ? AppColors.success
+                : context.palette.textMuted,
           ),
           const SizedBox(height: AppDimensions.spaceMD),
         ],
@@ -353,23 +357,43 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 20, color: AppColors.textMuted),
+          Icon(icon, size: 20, color: context.palette.textMuted),
           const SizedBox(width: AppDimensions.spaceMD),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(label, style: AppTextStyles.bodyMuted),
+                Text(label, style: context.textStyles.bodyMuted),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: AppTextStyles.body.copyWith(color: valueColor),
+                  style: context.textStyles.body.copyWith(color: valueColor),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Appearance ───────────────────────────────────────────────────────────────
+
+class _AppearanceTile extends StatelessWidget {
+  const _AppearanceTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeMode mode =
+        context.select((ThemeBloc bloc) => bloc.state.themeMode);
+    return _SettingsTile(
+      icon: context.isDarkMode
+          ? Icons.dark_mode_outlined
+          : Icons.light_mode_outlined,
+      label: 'Appearance',
+      subtitle: themeModeLabel(mode),
+      onTap: () => showAppearanceSheet(context),
     );
   }
 }
@@ -392,15 +416,15 @@ class _ProfileCard extends StatelessWidget {
               width: AppDimensions.avatarLG,
               height: AppDimensions.avatarLG,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: context.palette.primarySoft,
                 borderRadius:
                     BorderRadius.circular(AppDimensions.radiusFull),
               ),
               child: Center(
                 child: Text(
                   user.name.initials,
-                  style: AppTextStyles.headline.copyWith(
-                    color: AppColors.primary,
+                  style: context.textStyles.headline.copyWith(
+                    color: context.palette.onPrimarySoft,
                   ),
                 ),
               ),
@@ -410,17 +434,17 @@ class _ProfileCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(user.name, style: AppTextStyles.headline),
+                  Text(user.name, style: context.textStyles.headline),
                   if (user.phone?.isNotEmpty == true) ...<Widget>[
                     const SizedBox(height: AppDimensions.spaceXS),
-                    Text(user.phone!, style: AppTextStyles.bodyMuted),
+                    Text(user.phone!, style: context.textStyles.bodyMuted),
                   ] else if (user.email.isNotEmpty) ...<Widget>[
                     const SizedBox(height: AppDimensions.spaceXS),
-                    Text(user.email, style: AppTextStyles.bodyMuted),
+                    Text(user.email, style: context.textStyles.bodyMuted),
                   ],
                   if (user.businessName?.isNotEmpty == true) ...<Widget>[
                     const SizedBox(height: AppDimensions.spaceXS),
-                    Text(user.businessName!, style: AppTextStyles.bodyMuted),
+                    Text(user.businessName!, style: context.textStyles.bodyMuted),
                   ],
                 ],
               ),
@@ -446,7 +470,7 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         label.toUpperCase(),
-        style: AppTextStyles.bodyMuted.copyWith(
+        style: context.textStyles.bodyMuted.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
@@ -459,7 +483,7 @@ class _SectionLabel extends StatelessWidget {
 class _SettingsGroup extends StatelessWidget {
   const _SettingsGroup({required this.items});
 
-  final List<_SettingsTile> items;
+  final List<Widget> items;
 
   @override
   Widget build(BuildContext context) {
@@ -493,7 +517,7 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.primary),
+      leading: Icon(icon, color: context.colors.primary),
       title: Text(label),
       subtitle: subtitle != null ? Text(subtitle!) : null,
       trailing: const Icon(Icons.chevron_right, size: 20),

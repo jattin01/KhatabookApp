@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
 import 'package:hisabwalla/domain/entities/notification_entity.dart';
 import 'package:hisabwalla/presentation/blocs/notifications/notifications_bloc.dart';
@@ -102,8 +102,8 @@ class _DaySection extends StatelessWidget {
           ),
           child: Text(
             day,
-            style: AppTextStyles.label.copyWith(
-              color: AppColors.textSecondary,
+            style: context.textStyles.label.copyWith(
+              color: context.palette.textSecondary,
               letterSpacing: 0.3,
             ),
           ),
@@ -130,17 +130,17 @@ class _NotificationTile extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isUnread
-            ? AppColors.primaryLight.withAlpha(160)
+            ? context.palette.primarySoft
             : Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
         border: isUnread
             ? Border.all(color: AppColors.primary.withAlpha(60))
             : null,
-        boxShadow: const <BoxShadow>[
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x0A000000),
+            color: context.palette.shadow,
             blurRadius: 4,
-            offset: Offset(0, 1),
+            offset: const Offset(0, 1),
           ),
         ],
       ),
@@ -153,13 +153,13 @@ class _NotificationTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isUnread ? AppColors.primary : AppColors.surfaceAlt,
+                color: isUnread ? AppColors.primary : context.palette.surfaceAlt,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.notifications_outlined,
                 size: 20,
-                color: isUnread ? Colors.white : AppColors.textSecondary,
+                color: isUnread ? Colors.white : context.palette.textSecondary,
               ),
             ),
             const SizedBox(width: AppDimensions.spaceMD),
@@ -172,7 +172,7 @@ class _NotificationTile extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.title,
-                          style: AppTextStyles.title.copyWith(
+                          style: context.textStyles.title.copyWith(
                             fontWeight: isUnread
                                 ? FontWeight.w700
                                 : FontWeight.w500,
@@ -198,8 +198,8 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: AppDimensions.spaceXXS),
                   Text(
                     item.body,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.textSecondary,
+                    style: context.textStyles.body.copyWith(
+                      color: context.palette.textSecondary,
                       fontSize: 14,
                     ),
                     maxLines: 3,
@@ -208,8 +208,8 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: AppDimensions.spaceXS),
                   Text(
                     item.sentAt.toLocal().displayTime,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.textMuted,
+                    style: context.textStyles.label.copyWith(
+                      color: context.palette.textMuted,
                       fontSize: 12,
                     ),
                   ),

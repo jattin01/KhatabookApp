@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/detail_entity.dart';
@@ -65,11 +65,11 @@ class DetailScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(state.detail.subtitle,
-                              style: AppTextStyles.bodyMuted),
+                              style: context.textStyles.bodyMuted),
                           const SizedBox(height: AppDimensions.spaceSM),
                           Text(
                             _formattedAmount(state.detail),
-                            style: AppTextStyles.display.copyWith(
+                            style: context.textStyles.display.copyWith(
                               fontSize: 28,
                               color: _amountColor(state.detail.type),
                             ),
@@ -77,7 +77,7 @@ class DetailScreen extends StatelessWidget {
                           const SizedBox(height: AppDimensions.spaceSM),
                           Text(
                             state.detail.createdAt.displayDateTime,
-                            style: AppTextStyles.label,
+                            style: context.textStyles.label,
                           ),
                           const SizedBox(height: AppDimensions.spaceXL),
                           Card(
@@ -86,14 +86,14 @@ class DetailScreen extends StatelessWidget {
                                   const EdgeInsets.all(AppDimensions.spaceLG),
                               child: Text(
                                 state.detail.description,
-                                style: AppTextStyles.body,
+                                style: context.textStyles.body,
                               ),
                             ),
                           ),
                           const SizedBox(height: AppDimensions.spaceLG),
                           _SummaryCard(detail: state.detail),
                           const SizedBox(height: AppDimensions.spaceLG),
-                          const Text('Highlights', style: AppTextStyles.title),
+                          Text('Highlights', style: context.textStyles.title),
                           const SizedBox(height: AppDimensions.spaceSM),
                           ...state.detail.highlights.map(
                             (String item) => Padding(
@@ -114,7 +114,7 @@ class DetailScreen extends StatelessWidget {
                                   const SizedBox(width: AppDimensions.spaceSM),
                                   Expanded(
                                     child:
-                                        Text(item, style: AppTextStyles.body),
+                                        Text(item, style: context.textStyles.body),
                                   ),
                                 ],
                               ),
@@ -178,12 +178,12 @@ class _DetailHeroFallback extends StatelessWidget {
           width: 88,
           height: 88,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: AppColors.textOnPrimary.withValues(alpha: 0.18),
             shape: BoxShape.circle,
           ),
           child: Icon(
             _typeIcon(detail.type),
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
             size: 40,
           ),
         ),
@@ -205,7 +205,7 @@ class _SummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('Transaction Summary', style: AppTextStyles.title),
+            Text('Transaction Summary', style: context.textStyles.title),
             const SizedBox(height: AppDimensions.spaceMD),
             _SummaryRow(label: 'Category', value: detail.title),
             _SummaryRow(label: 'Reference', value: detail.subtitle),
@@ -241,13 +241,13 @@ class _SummaryRow extends StatelessWidget {
         children: <Widget>[
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 84),
-            child: Text(label, style: AppTextStyles.label),
+            child: Text(label, style: context.textStyles.label),
           ),
           const SizedBox(width: AppDimensions.spaceSM),
           Expanded(
             child: Text(
               value,
-              style: AppTextStyles.body,
+              style: context.textStyles.body,
             ),
           ),
         ],

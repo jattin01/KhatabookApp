@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/domain/entities/inventory_entity.dart';
 import 'package:hisabwalla/presentation/blocs/inventory/inventory_bloc.dart';
 import 'package:hisabwalla/presentation/screens/inventory/inventory_import_screen.dart';
@@ -165,7 +165,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       return Center(
         child: Text(
           _query.isEmpty ? 'Koi item nahi hai' : '"$_query" nahi mila',
-          style: AppTextStyles.bodyMuted,
+          style: context.textStyles.bodyMuted,
         ),
       );
     }
@@ -206,16 +206,18 @@ class _InventoryTile extends StatelessWidget {
           height: AppDimensions.iconXL + 8,
           decoration: BoxDecoration(
             color: isLowStock
-                ? AppColors.error.withOpacity(0.1)
-                : AppColors.primaryLight,
+                ? context.palette.errorSoft
+                : context.palette.primarySoft,
             borderRadius: BorderRadius.circular(AppDimensions.radiusSM),
           ),
           child: Icon(
             Icons.inventory_2_outlined,
-            color: isLowStock ? AppColors.error : AppColors.primary,
+            color: isLowStock
+                ? AppColors.error
+                : context.palette.onPrimarySoft,
           ),
         ),
-        title: Text(item.productName, style: AppTextStyles.title),
+        title: Text(item.productName, style: context.textStyles.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -223,11 +225,11 @@ class _InventoryTile extends StatelessWidget {
             if (item.category != null)
               Text(
                 item.category!,
-                style: AppTextStyles.label.copyWith(color: AppColors.primary),
+                style: context.textStyles.label.copyWith(color: AppColors.primary),
               ),
             Text(
               '${item.quantity} ${item.unit}',
-              style: AppTextStyles.bodyMuted.copyWith(
+              style: context.textStyles.bodyMuted.copyWith(
                 color: isLowStock ? AppColors.error : null,
               ),
             ),
@@ -239,7 +241,7 @@ class _InventoryTile extends StatelessWidget {
                   if (item.lastSalePrice != null)
                     'Sell: ₹${item.lastSalePrice!.toStringAsFixed(0)}',
                 ].join('  |  '),
-                style: AppTextStyles.label,
+                style: context.textStyles.label,
               ),
           ],
         ),
@@ -253,13 +255,13 @@ class _InventoryTile extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text('Sell', style: AppTextStyles.label),
+                    Text('Sell', style: context.textStyles.label),
                     Text(
                       '₹${item.lastSalePrice!.toStringAsFixed(0)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
-                          AppTextStyles.title.copyWith(color: AppColors.primary),
+                          context.textStyles.title.copyWith(color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -323,12 +325,12 @@ class _EmptyView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textMuted),
+          Icon(Icons.inventory_2_outlined, size: 64, color: context.palette.textMuted),
           const SizedBox(height: AppDimensions.spaceLG),
-          Text('Koi item nahi hai', style: AppTextStyles.headline),
+          Text('Koi item nahi hai', style: context.textStyles.headline),
           const SizedBox(height: AppDimensions.spaceSM),
           Text('+ Add Item button se stock add karo',
-              style: AppTextStyles.bodyMuted),
+              style: context.textStyles.bodyMuted),
         ],
       ),
     );
@@ -421,13 +423,13 @@ class _UpsertSheetState extends State<_UpsertSheet> {
           children: <Widget>[
             Text(
               isEdit ? 'Item Update Karo' : 'Naya Item Add Karo',
-              style: AppTextStyles.headline,
+              style: context.textStyles.headline,
             ),
             const SizedBox(height: AppDimensions.spaceSM),
             Text(
               'Category = general naam (Rice, Biscuit)\n'
               'Product = specific naam (Basmati Rice, Oreo)',
-              style: AppTextStyles.bodyMuted,
+              style: context.textStyles.bodyMuted,
             ),
             const SizedBox(height: AppDimensions.spaceLG),
 

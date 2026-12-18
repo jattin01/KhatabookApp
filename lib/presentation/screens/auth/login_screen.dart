@@ -1,7 +1,7 @@
 import 'package:hisabwalla/app/routes/route_names.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:hisabwalla/presentation/blocs/auth/auth_bloc.dart';
 import 'package:hisabwalla/presentation/widgets/buttons/primary_button.dart';
@@ -77,11 +77,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: <Widget>[
                   _AppBrand(),
                   const SizedBox(height: AppDimensions.space3XL),
-                  const Text('Login karein', style: AppTextStyles.display),
+                  Text('Login karein', style: context.textStyles.display),
                   const SizedBox(height: AppDimensions.spaceSM),
-                  const Text(
+                  Text(
                     'Hamara AI automatically samajh leta hai',
-                    style: AppTextStyles.bodyMuted,
+                    style: context.textStyles.bodyMuted,
                   ),
                   const SizedBox(height: AppDimensions.spaceXXL),
                   _PhoneField(
@@ -123,16 +123,22 @@ class _AppBrand extends StatelessWidget {
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
           ),
-          child: const Icon(Icons.store_outlined, color: Colors.white, size: 28),
+          child: const Icon(
+            Icons.store_outlined,
+            color: AppColors.textOnPrimary,
+            size: 28,
+          ),
         ),
         const SizedBox(width: AppDimensions.spaceMD),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(AppConstants.appName, style: AppTextStyles.title),
+            Text(AppConstants.appName, style: context.textStyles.title),
             Text(
               'Business Khata',
-              style: AppTextStyles.label.copyWith(color: AppColors.primary),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.primary,
+              ),
             ),
           ],
         ),
@@ -158,7 +164,7 @@ class _PhoneField extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('Mobile Number', style: AppTextStyles.label),
+            Text('Mobile Number', style: context.textStyles.label),
             const SizedBox(height: AppDimensions.spaceSM),
             TextFormField(
               controller: controller,
@@ -180,7 +186,7 @@ class _PhoneField extends StatelessWidget {
                   ),
                   child: Text(
                     AppConstants.defaultCountryCode,
-                    style: AppTextStyles.body.copyWith(
+                    style: context.textStyles.body.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),

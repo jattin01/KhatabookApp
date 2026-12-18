@@ -1,6 +1,6 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/home_feed_entity.dart';
 import 'package:flutter/material.dart';
@@ -25,13 +25,13 @@ class HomeSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(metric.title, style: AppTextStyles.label),
+            Text(metric.title, style: context.textStyles.label),
             const SizedBox(height: AppDimensions.spaceSM),
-            Text(metric.amount.toInr, style: AppTextStyles.amount),
+            Text(metric.amount.toInr, style: context.textStyles.amount),
             const SizedBox(height: AppDimensions.spaceXS),
             Text(
               metric.helperText,
-              style: AppTextStyles.bodyMuted.copyWith(
+              style: context.textStyles.bodyMuted.copyWith(
                 color: AppColors.primaryDark,
               ),
             ),

@@ -1,5 +1,5 @@
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -32,11 +32,15 @@ class EmptyStateView extends StatelessWidget {
               height: 160,
             ),
             const SizedBox(height: AppDimensions.spaceLG),
-            Text(title, style: AppTextStyles.title, textAlign: TextAlign.center),
+            Text(
+            title,
+            style: context.textStyles.title,
+            textAlign: TextAlign.center,
+          ),
             const SizedBox(height: AppDimensions.spaceSM),
             Text(
               message,
-              style: AppTextStyles.bodyMuted,
+              style: context.textStyles.bodyMuted,
               textAlign: TextAlign.center,
             ),
           ],

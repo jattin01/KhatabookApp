@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
-import 'package:hisabwalla/app/themes/app_text_styles.dart';
+import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/constants/api_endpoints.dart';
 import 'package:hisabwalla/core/network/dio_client.dart';
 import 'package:hisabwalla/injection/injection_container.dart';
@@ -222,7 +222,7 @@ class _InstructionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.primaryLight,
+      color: context.palette.primarySoft,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spaceLG),
         child: Column(
@@ -233,7 +233,7 @@ class _InstructionCard extends StatelessWidget {
                 const Icon(Icons.info_outline, color: AppColors.primary, size: 20),
                 const SizedBox(width: AppDimensions.spaceSM),
                 Text('How to prepare your file',
-                    style: AppTextStyles.body.copyWith(
+                    style: context.textStyles.body.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
                     )),
@@ -242,19 +242,19 @@ class _InstructionCard extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceMD),
             Text(
               'Create an Excel (.xlsx) or CSV file with these columns:',
-              style: AppTextStyles.bodyMuted,
+              style: context.textStyles.bodyMuted,
             ),
             const SizedBox(height: AppDimensions.spaceSM),
-            _ColRow(name: 'product_name', required: true, hint: 'Rice, Sugar, Oil…'),
-            _ColRow(name: 'quantity', required: false, hint: '50, 100…'),
-            _ColRow(name: 'unit', required: false, hint: 'kg, piece, litre…'),
-            _ColRow(name: 'last_purchase_price', required: false, hint: '40'),
-            _ColRow(name: 'last_sale_price', required: false, hint: '55'),
-            _ColRow(name: 'category', required: false, hint: 'grocery, dairy…'),
+            const _ColRow(name: 'product_name', required: true, hint: 'Rice, Sugar, Oil…'),
+            const _ColRow(name: 'quantity', required: false, hint: '50, 100…'),
+            const _ColRow(name: 'unit', required: false, hint: 'kg, piece, litre…'),
+            const _ColRow(name: 'last_purchase_price', required: false, hint: '40'),
+            const _ColRow(name: 'last_sale_price', required: false, hint: '55'),
+            const _ColRow(name: 'category', required: false, hint: 'grocery, dairy…'),
             const SizedBox(height: AppDimensions.spaceSM),
             Text(
               'If a product already exists, its data will be updated.',
-              style: AppTextStyles.bodyMuted.copyWith(fontSize: 12),
+              style: context.textStyles.bodyMuted.copyWith(fontSize: 12),
             ),
           ],
         ),
@@ -282,7 +282,7 @@ class _ColRow extends StatelessWidget {
         children: <Widget>[
           Text(
             name,
-            style: AppTextStyles.body.copyWith(
+            style: context.textStyles.body.copyWith(
               fontFamily: 'monospace',
               fontSize: 12,
               color: AppColors.primary,
@@ -290,12 +290,12 @@ class _ColRow extends StatelessWidget {
           ),
           if (required)
             Text(' *',
-                style: AppTextStyles.body.copyWith(
+                style: context.textStyles.body.copyWith(
                     color: AppColors.error, fontSize: 12)),
           const Spacer(),
           Text(
             hint,
-            style: AppTextStyles.bodyMuted.copyWith(fontSize: 12),
+            style: context.textStyles.bodyMuted.copyWith(fontSize: 12),
           ),
         ],
       ),
@@ -319,7 +319,7 @@ class _FilePicker extends StatelessWidget {
         padding: const EdgeInsets.all(AppDimensions.spaceLG),
         decoration: BoxDecoration(
           border: Border.all(
-            color: file != null ? AppColors.primary : AppColors.border,
+            color: file != null ? AppColors.primary : context.palette.border,
             width: file != null ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
@@ -332,13 +332,13 @@ class _FilePicker extends StatelessWidget {
                   : Icons.upload_file_outlined,
               size: 40,
               color:
-                  file != null ? AppColors.primary : AppColors.textMuted,
+                  file != null ? AppColors.primary : context.palette.textMuted,
             ),
             const SizedBox(height: AppDimensions.spaceSM),
             Text(
               file != null ? file!.name : 'Tap to select .xlsx or .csv file',
-              style: AppTextStyles.body.copyWith(
-                color: file != null ? AppColors.primary : AppColors.textMuted,
+              style: context.textStyles.body.copyWith(
+                color: file != null ? AppColors.primary : context.palette.textMuted,
                 fontWeight:
                     file != null ? FontWeight.w600 : FontWeight.normal,
               ),
@@ -348,7 +348,7 @@ class _FilePicker extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 _formatSize(file!.size),
-                style: AppTextStyles.bodyMuted.copyWith(fontSize: 12),
+                style: context.textStyles.bodyMuted.copyWith(fontSize: 12),
               ),
             ],
           ],
@@ -374,7 +374,7 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.spaceMD),
       decoration: BoxDecoration(
-        color: AppColors.error.withOpacity(0.08),
+        color: context.palette.errorSoft,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
         border: Border.all(color: AppColors.error.withOpacity(0.3)),
       ),
@@ -384,7 +384,7 @@ class _ErrorBanner extends StatelessWidget {
           const SizedBox(width: AppDimensions.spaceSM),
           Expanded(
             child: Text(message,
-                style: AppTextStyles.body.copyWith(color: AppColors.error)),
+                style: context.textStyles.body.copyWith(color: AppColors.error)),
           ),
         ],
       ),
@@ -408,7 +408,7 @@ class _ResultCard extends StatelessWidget {
             _StatChip(
                 label: 'Imported',
                 count: summary.imported,
-                color: Colors.green),
+                color: AppColors.success),
             const SizedBox(width: AppDimensions.spaceSM),
             _StatChip(
                 label: 'Updated',
@@ -418,11 +418,11 @@ class _ResultCard extends StatelessWidget {
             _StatChip(
                 label: 'Skipped',
                 count: summary.skipped,
-                color: AppColors.textMuted),
+                color: context.palette.textMuted),
           ],
         ),
         const SizedBox(height: AppDimensions.spaceLG),
-        Text('Row details', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
+        Text('Row details', style: context.textStyles.body.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: AppDimensions.spaceSM),
         // Row results
         Card(
@@ -468,12 +468,12 @@ class _StatChip extends StatelessWidget {
           children: <Widget>[
             Text(
               '$count',
-              style: AppTextStyles.headline
+              style: context.textStyles.headline
                   .copyWith(color: color, fontSize: 22),
             ),
             Text(label,
                 style:
-                    AppTextStyles.bodyMuted.copyWith(color: color, fontSize: 12)),
+                    context.textStyles.bodyMuted.copyWith(color: color, fontSize: 12)),
           ],
         ),
       ),
@@ -489,9 +489,9 @@ class _RowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = switch (row.status) {
-      'imported' => Colors.green,
+      'imported' => AppColors.success,
       'updated' => AppColors.primary,
-      _ => AppColors.textMuted,
+      _ => context.palette.textMuted,
     };
     final IconData icon = switch (row.status) {
       'imported' => Icons.add_circle_outline,
@@ -502,13 +502,13 @@ class _RowTile extends StatelessWidget {
     return ListTile(
       dense: true,
       leading: Icon(icon, color: color, size: 20),
-      title: Text(row.productName, style: AppTextStyles.body),
+      title: Text(row.productName, style: context.textStyles.body),
       subtitle: row.reason != null
-          ? Text(row.reason!, style: AppTextStyles.bodyMuted.copyWith(fontSize: 12))
+          ? Text(row.reason!, style: context.textStyles.bodyMuted.copyWith(fontSize: 12))
           : null,
       trailing: Text(
         row.status,
-        style: AppTextStyles.bodyMuted
+        style: context.textStyles.bodyMuted
             .copyWith(color: color, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
