@@ -1,6 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hisabwalla/core/network/dio_client.dart';
-import 'package:hisabwalla/core/services/firebase_auth_service.dart';
 import 'package:hisabwalla/core/services/push_notification_service.dart';
 import 'package:hisabwalla/data/datasources/remote/inventory_remote_datasource.dart';
 import 'package:hisabwalla/data/datasources/remote/notification_remote_datasource.dart';
@@ -87,8 +85,6 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<SharedPreferences>(() => prefs)
     ..registerLazySingleton<LocalStorage>(() => LocalStorage(getIt()))
     ..registerLazySingleton<DioClient>(() => DioClient(getIt()))
-    ..registerLazySingleton<FirebaseAuthService>(
-        () => FirebaseAuthService(FirebaseAuth.instance))
     ..registerLazySingleton<PushNotificationService>(
         () => PushNotificationService(getIt()))
 
@@ -117,7 +113,6 @@ Future<void> configureDependencies() async {
       () => AuthRepositoryImpl(
         remoteDataSource: getIt(),
         localDataSource: getIt(),
-        firebaseAuthService: getIt(),
       ),
     )
     ..registerLazySingleton<ChatRepository>(

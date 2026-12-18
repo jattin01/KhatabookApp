@@ -1,6 +1,7 @@
 import 'package:hisabwalla/core/constants/api_endpoints.dart';
 import 'package:hisabwalla/core/errors/app_exception.dart';
 import 'package:hisabwalla/core/network/dio_client.dart';
+import 'package:hisabwalla/data/models/otp_send_response_model.dart';
 import 'package:hisabwalla/data/models/otp_verify_response_model.dart';
 import 'package:hisabwalla/data/models/profile_setup_response_model.dart';
 import 'package:hisabwalla/data/models/user_model.dart';
@@ -13,20 +14,43 @@ class AuthRemoteDataSource {
 
   final DioClient _dioClient;
 
-  /// Verifies a Firebase-issued ID token for [phone].
+  /// Asks the backend to generate and send an OTP to [phone].
   ///
-  /// The backend validates the Firebase ID token and returns the app's own
-  /// access token along with the user's registration status.
+  /// [phone] is the 10-digit mobile number without country code.
+  Future<OtpSendResponseModel> sendOtp({required String phone}) async {
+    try {
+      final response = await _dioClient.dio.post<Map<String, dynamic>>(
+        ApiEndpoints.sendOtp,
+        data: <String, dynamic>{
+          'phone_number': '+91$phone',
+          'purpose': 'login',
+        },
+      );
+
+      final Map<String, dynamic>? data = response.data;
+      if (data == null) {
+        throw const ServerException('Empty response from server');
+      }
+
+      return OtpSendResponseModel.fromJson(data);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// Verifies [otp] for [phone] with the backend.
+  ///
+  /// Returns the app's access token along with the user's registration status.
   Future<OtpVerifyResponseModel> verifyOtp({
     required String phone,
-    required String firebaseIdToken,
+    required String otp,
   }) async {
     try {
       final response = await _dioClient.dio.post<Map<String, dynamic>>(
         ApiEndpoints.verifyOtp,
-        data: {
-          'phone_number': phone,
-          'firebase_id_token': firebaseIdToken,
+        data: <String, dynamic>{
+          'phone_number': '+91$phone',
+          'otp': otp,
           'purpose': 'login',
         },
       );

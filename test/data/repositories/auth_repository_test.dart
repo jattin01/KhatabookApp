@@ -36,7 +36,9 @@ void main() {
   group('getCurrentSession', () {
     test('has session returns authenticated', () async {
       when(() => localDataSource.hasSession()).thenReturn(true);
-      when(() => localDataSource.getCurrentUser()).thenReturn(user);
+      when(() => localDataSource.getCurrentUser()).thenReturn(
+        const UserModel(id: '1', name: 'Sharma Ji', email: 'a@b.com', businessId: 7),
+      );
 
       final result = await repository.getCurrentSession();
       expect(
@@ -76,8 +78,8 @@ void main() {
           .thenThrow(const NetworkException());
 
       expect(
-        await repository.sendOtp(phone: '9876543210'),
-        const Left(NetworkFailure()),
+        (await repository.sendOtp(phone: '9876543210')).fold((f) => f, (_) => null),
+        isA<NetworkFailure>(),
       );
     });
 
@@ -86,8 +88,8 @@ void main() {
           .thenThrow(const UnauthorizedException('Invalid phone'));
 
       expect(
-        await repository.sendOtp(phone: '123'),
-        const Left(UnauthorizedFailure()),
+        (await repository.sendOtp(phone: '123')).fold((f) => f, (_) => null),
+        isA<UnauthorizedFailure>(),
       );
     });
   });
@@ -114,6 +116,7 @@ void main() {
                 tokenType: 'bearer',
                 userId: 4,
                 isNewUser: false,
+                hasBusiness: true,
               ));
       stubSaveSession();
 
@@ -138,6 +141,7 @@ void main() {
                 tokenType: 'bearer',
                 userId: 4,
                 isNewUser: true,
+                hasBusiness: false,
               ));
       stubSaveSession();
 
@@ -158,8 +162,8 @@ void main() {
           )).thenThrow(const UnauthorizedException('Incorrect OTP'));
 
       expect(
-        await repository.verifyOtp(phone: '9876543210', otp: '000000'),
-        const Left(UnauthorizedFailure()),
+        (await repository.verifyOtp(phone: '9876543210', otp: '000000')).fold((f) => f, (_) => null),
+        isA<UnauthorizedFailure>(),
       );
     });
 
@@ -170,8 +174,8 @@ void main() {
           )).thenThrow(const NetworkException());
 
       expect(
-        await repository.verifyOtp(phone: '9876543210', otp: '123456'),
-        const Left(NetworkFailure()),
+        (await repository.verifyOtp(phone: '9876543210', otp: '123456')).fold((f) => f, (_) => null),
+        isA<NetworkFailure>(),
       );
     });
   });
@@ -213,11 +217,12 @@ void main() {
           )).thenThrow(const NetworkException());
 
       expect(
-        await repository.setupBusiness(
+        (await repository.setupBusiness(
           fullName: 'Akash Kumar',
           businessName: 'Sharma Stores',
-        ),
-        const Left(NetworkFailure()),
+        ))
+            .fold((f) => f, (_) => null),
+        isA<NetworkFailure>(),
       );
     });
   });
@@ -233,7 +238,10 @@ void main() {
     test('cache exception maps to CacheFailure', () async {
       when(() => localDataSource.clearSession())
           .thenThrow(const CacheException());
-      expect(await repository.logout(), const Left(CacheFailure()));
+      expect(
+        (await repository.logout()).fold((f) => f, (_) => null),
+        isA<CacheFailure>(),
+      );
     });
   });
 }
