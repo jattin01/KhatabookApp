@@ -610,10 +610,13 @@ class _BubbleContent extends StatelessWidget {
           ),
         ],
 
-        // Clarification needed
+        // Clarification needed — only when it adds something: the backend
+        // usually sends the question as the reply text too, and showing it
+        // twice in one bubble reads as a glitch.
         if (isAssistant &&
             message.clarificationNeeded != null &&
-            message.clarificationNeeded!.isNotEmpty) ...<Widget>[
+            message.clarificationNeeded!.trim().isNotEmpty &&
+            message.clarificationNeeded!.trim() != message.text.trim()) ...<Widget>[
           const SizedBox(height: AppDimensions.spaceSM),
           _ClarificationBanner(text: message.clarificationNeeded!),
         ],
