@@ -23,7 +23,8 @@ typedef ChatResult = ({
 abstract interface class ChatRepository {
   Future<Either<Failure, ChatResult>> sendMessage({required String message});
 
-  Future<Either<Failure, ChatResult>> sendAudio({required String audioPath});
+  /// Turns a voice recording into text for the user to review and send.
+  Future<Either<Failure, String>> transcribeAudio({required String audioPath});
 
   Future<Either<Failure, ChatResult>> confirmCustomer({
     int? customerId,

@@ -48,6 +48,7 @@ import 'package:hisabwalla/domain/usecases/confirm_customer_usecase.dart';
 import 'package:hisabwalla/domain/usecases/confirm_transaction_usecase.dart';
 import 'package:hisabwalla/domain/usecases/send_reminder_usecase.dart';
 import 'package:hisabwalla/domain/usecases/send_message_usecase.dart';
+import 'package:hisabwalla/domain/usecases/transcribe_audio_usecase.dart';
 import 'package:hisabwalla/domain/usecases/skip_product_usecase.dart';
 import 'package:hisabwalla/domain/usecases/send_otp_usecase.dart';
 import 'package:hisabwalla/domain/usecases/setup_business_usecase.dart';
@@ -139,6 +140,8 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton<SendMessageUseCase>(
         () => SendMessageUseCase(getIt()))
+    ..registerLazySingleton<TranscribeAudioUseCase>(
+        () => TranscribeAudioUseCase(getIt()))
     ..registerLazySingleton<ConfirmCustomerUseCase>(
         () => ConfirmCustomerUseCase(getIt()))
     ..registerLazySingleton<ConfirmTransactionUseCase>(
@@ -252,6 +255,7 @@ Future<void> configureDependencies() async {
     ..registerFactory<BusinessAssistantBloc>(
         () => BusinessAssistantBloc(
               sendMessageUseCase: getIt(),
+              transcribeAudioUseCase: getIt(),
               confirmCustomerUseCase: getIt(),
               confirmTransactionUseCase: getIt(),
               addToInventoryUseCase: getIt(),

@@ -27,13 +27,13 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Either<Failure, ChatResult>> sendAudio({
+  Future<Either<Failure, String>> transcribeAudio({
     required String audioPath,
   }) async {
     try {
-      final response =
-          await _chatRemoteDataSource.sendAudio(audioPath: audioPath);
-      return Right(_toResult(response));
+      final text =
+          await _chatRemoteDataSource.transcribeAudio(audioPath: audioPath);
+      return Right(text);
     } on AppException catch (e) {
       return Left(mapExceptionToFailure(e));
     } catch (e) {

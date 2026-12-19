@@ -11,6 +11,9 @@ final class BusinessAssistantState extends Equatable {
     this.verifyingCandidate,
     this.detectedLanguage,
     this.inventoryActionNeeded = const [],
+    this.isTranscribing = false,
+    this.voiceDraft,
+    this.voiceDraftVersion = 0,
   });
 
   /// All chat messages, oldest first.
@@ -40,6 +43,16 @@ final class BusinessAssistantState extends Equatable {
   /// Non-empty while the inline "Add / Skip" widget is visible.
   final List<InventoryActionProduct> inventoryActionNeeded;
 
+  /// True while a voice recording is being turned into text.
+  final bool isTranscribing;
+
+  /// Latest transcribed voice text, to be placed in the input box for review.
+  final String? voiceDraft;
+
+  /// Increments with every new [voiceDraft] so the screen fills the input box
+  /// even when the same words are transcribed twice.
+  final int voiceDraftVersion;
+
   BusinessAssistantState copyWith({
     List<ChatMessageEntity>? messages,
     bool? isTyping,
@@ -49,6 +62,9 @@ final class BusinessAssistantState extends Equatable {
     ChatCustomerCandidate? verifyingCandidate,
     String? detectedLanguage,
     List<InventoryActionProduct>? inventoryActionNeeded,
+    bool? isTranscribing,
+    String? voiceDraft,
+    int? voiceDraftVersion,
     bool clearPending = false,
     bool clearVerifying = false,
     bool clearInventoryActions = false,
@@ -67,6 +83,9 @@ final class BusinessAssistantState extends Equatable {
       inventoryActionNeeded: clearInventoryActions
           ? const []
           : (inventoryActionNeeded ?? this.inventoryActionNeeded),
+      isTranscribing: isTranscribing ?? this.isTranscribing,
+      voiceDraft: voiceDraft ?? this.voiceDraft,
+      voiceDraftVersion: voiceDraftVersion ?? this.voiceDraftVersion,
     );
   }
 
@@ -80,5 +99,8 @@ final class BusinessAssistantState extends Equatable {
         verifyingCandidate,
         detectedLanguage,
         inventoryActionNeeded,
+        isTranscribing,
+        voiceDraft,
+        voiceDraftVersion,
       ];
 }

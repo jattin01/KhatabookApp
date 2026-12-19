@@ -23,9 +23,9 @@ final class BusinessAssistantMessageSent extends BusinessAssistantEvent {
   List<Object?> get props => <Object?>[text];
 }
 
-/// Sends a recorded voice message from the user.
-final class BusinessAssistantAudioSent extends BusinessAssistantEvent {
-  const BusinessAssistantAudioSent({required this.audioPath});
+/// The user finished a voice recording: transcribe it into the input box.
+final class BusinessAssistantAudioRecorded extends BusinessAssistantEvent {
+  const BusinessAssistantAudioRecorded({required this.audioPath});
 
   final String audioPath;
 

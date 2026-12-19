@@ -27,6 +27,7 @@ class BusinessAssistantScreen extends StatefulWidget {
 
 class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
   final TextEditingController _inputController = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final AudioRecorder _recorder = AudioRecorder();
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -34,6 +35,7 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
   bool _isRecording = false;
   bool _isEditingTransaction = false;
   String? _playingMessageId;
+  int _shownVoiceDraftVersion = 0;
 
   @override
   void initState() {
@@ -49,6 +51,7 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
   @override
   void dispose() {
     _inputController.dispose();
+    _inputFocus.dispose();
     _scrollController.dispose();
     _recorder.dispose();
     _audioPlayer.dispose();
@@ -65,6 +68,16 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
     _scrollToBottom();
   }
 
+  /// Puts the transcribed voice text in the input box, cursor at the end, so
+  /// the user can check or correct it and tap Send.
+  void _showVoiceDraft(String text) {
+    _inputController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _inputFocus.requestFocus();
+  }
+
   Future<void> _toggleRecording() async {
     if (_isRecording) {
       final path = await _recorder.stop();
@@ -72,8 +85,7 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
       if (path != null && mounted) {
         context
             .read<BusinessAssistantBloc>()
-            .add(BusinessAssistantAudioSent(audioPath: path));
-        _scrollToBottom();
+            .add(BusinessAssistantAudioRecorded(audioPath: path));
       }
     } else {
       final hasPermission = await _recorder.hasPermission();
@@ -181,11 +193,18 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
         ],
       ),
       body: BlocConsumer<BusinessAssistantBloc, BusinessAssistantState>(
-        listener: (context, state) => _scrollToBottom(),
+        listener: (context, state) {
+          if (state.voiceDraftVersion != _shownVoiceDraftVersion) {
+            _shownVoiceDraftVersion = state.voiceDraftVersion;
+            _showVoiceDraft(state.voiceDraft ?? '');
+          }
+          _scrollToBottom();
+        },
         builder: (context, state) {
           return Column(
             children: <Widget>[
               if (_isRecording) const _RecordingBanner(),
+              if (state.isTranscribing) const _TranscribingBanner(),
               if (_isEditingTransaction) const _EditingTransactionBanner(),
               Expanded(
                 child: ListView.builder(
@@ -286,7 +305,9 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
               ),
               _InputBar(
                 controller: _inputController,
+                focusNode: _inputFocus,
                 isRecording: _isRecording,
+                isTranscribing: state.isTranscribing,
                 onSend: _sendTextMessage,
                 onMicTap: _toggleRecording,
               ),
@@ -345,8 +366,42 @@ class _RecordingBanner extends StatelessWidget {
           const Icon(Icons.mic, color: AppColors.error, size: 16),
           const SizedBox(width: AppDimensions.spaceSM),
           Text(
-            'Recording… tap mic to send',
+            'Bol rahe hain… khatam karke mic dabayein',
             style: context.textStyles.label.copyWith(color: AppColors.error),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown while a voice recording is being turned into text.
+class _TranscribingBanner extends StatelessWidget {
+  const _TranscribingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: context.palette.primarySoft,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.spaceLG,
+        vertical: AppDimensions.spaceSM,
+      ),
+      child: Row(
+        children: <Widget>[
+          SizedBox.square(
+            dimension: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: context.palette.onPrimarySoft,
+            ),
+          ),
+          const SizedBox(width: AppDimensions.spaceSM),
+          Text(
+            'Sun raha hoon… text neeche box mein aayega',
+            style: context.textStyles.label
+                .copyWith(color: context.palette.onPrimarySoft),
           ),
         ],
       ),
@@ -1681,13 +1736,17 @@ class _QuickReplyBar extends StatelessWidget {
 class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
+    required this.focusNode,
     required this.isRecording,
+    required this.isTranscribing,
     required this.onSend,
     required this.onMicTap,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool isRecording;
+  final bool isTranscribing;
   final VoidCallback onSend;
   final VoidCallback onMicTap;
 
@@ -1707,10 +1766,17 @@ class _InputBar extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: controller,
+                focusNode: focusNode,
+                minLines: 1,
+                maxLines: 4,
+                // Keep the keyboard's Send key sending, even though long voice
+                // text wraps over several lines.
+                textInputAction: TextInputAction.send,
                 textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
-                  hintText: 'Kuch bhi poochein…',
+                  hintText:
+                      isTranscribing ? 'Sun raha hoon…' : 'Kuch bhi poochein…',
                   hintStyle: context.textStyles.body
                       .copyWith(color: context.palette.textSecondary),
                   border: OutlineInputBorder(
@@ -1731,7 +1797,8 @@ class _InputBar extends StatelessWidget {
             const SizedBox(width: AppDimensions.spaceSM),
             FloatingActionButton.small(
               heroTag: 'mic_fab',
-              onPressed: onMicTap,
+              // Disabled while the previous recording is still being transcribed.
+              onPressed: isTranscribing ? null : onMicTap,
               backgroundColor:
                   isRecording ? AppColors.error : context.palette.primarySoft,
               foregroundColor:

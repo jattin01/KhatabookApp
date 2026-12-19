@@ -34,15 +34,12 @@ class ChatRemoteDataSource {
     }
   }
 
-  /// Transcribes [audioPath] via Whisper, then forwards the text to the chat API.
+  /// Transcribes [audioPath] to text (backend speech-to-text).
   ///
-  /// The original language (Hindi / English / Hinglish) is preserved because
-  /// Whisper auto-detects the language when no explicit locale is passed.
-  Future<ChatResponseModel> sendAudio({required String audioPath}) async {
-    final transcribedText =
-        await _transcriptionDataSource.transcribeAudio(audioPath);
-    return sendMessage(message: transcribedText);
-  }
+  /// The text is not sent to the chat API: the user reviews it first, so a
+  /// misheard recording never reaches the AI.
+  Future<String> transcribeAudio({required String audioPath}) =>
+      _transcriptionDataSource.transcribeAudio(audioPath);
 
   /// Confirms a customer after the backend requested clarification and
   /// completes the pending transaction.

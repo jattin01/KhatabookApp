@@ -7,6 +7,8 @@ import 'package:hisabwalla/domain/usecases/confirm_customer_usecase.dart';
 import 'package:hisabwalla/domain/usecases/confirm_transaction_usecase.dart';
 import 'package:hisabwalla/domain/usecases/send_message_usecase.dart';
 import 'package:hisabwalla/domain/usecases/skip_product_usecase.dart';
+import 'package:hisabwalla/domain/usecases/transcribe_audio_usecase.dart';
+import 'package:hisabwalla/core/errors/failure.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,11 +20,13 @@ class BusinessAssistantBloc
     extends Bloc<BusinessAssistantEvent, BusinessAssistantState> {
   BusinessAssistantBloc({
     required SendMessageUseCase sendMessageUseCase,
+    required TranscribeAudioUseCase transcribeAudioUseCase,
     required ConfirmCustomerUseCase confirmCustomerUseCase,
     required ConfirmTransactionUseCase confirmTransactionUseCase,
     required AddToInventoryUseCase addToInventoryUseCase,
     required SkipProductUseCase skipProductUseCase,
   })  : _sendMessageUseCase = sendMessageUseCase,
+        _transcribeAudioUseCase = transcribeAudioUseCase,
         _confirmCustomerUseCase = confirmCustomerUseCase,
         _confirmTransactionUseCase = confirmTransactionUseCase,
         _addToInventoryUseCase = addToInventoryUseCase,
@@ -30,7 +34,7 @@ class BusinessAssistantBloc
         super(const BusinessAssistantState(messages: <ChatMessageEntity>[])) {
     on<BusinessAssistantStarted>(_onStarted);
     on<BusinessAssistantMessageSent>(_onMessageSent);
-    on<BusinessAssistantAudioSent>(_onAudioSent);
+    on<BusinessAssistantAudioRecorded>(_onAudioRecorded);
     on<BusinessAssistantCustomerPicked>(_onCustomerPicked);
     on<BusinessAssistantCustomerSelected>(_onCustomerSelected);
     on<BusinessAssistantPhoneSubmitted>(_onPhoneSubmitted);
@@ -43,6 +47,7 @@ class BusinessAssistantBloc
   }
 
   final SendMessageUseCase _sendMessageUseCase;
+  final TranscribeAudioUseCase _transcribeAudioUseCase;
   final ConfirmCustomerUseCase _confirmCustomerUseCase;
   final ConfirmTransactionUseCase _confirmTransactionUseCase;
   final AddToInventoryUseCase _addToInventoryUseCase;
@@ -97,30 +102,39 @@ class BusinessAssistantBloc
     _handleResult(result, emit);
   }
 
-  Future<void> _onAudioSent(
-    BusinessAssistantAudioSent event,
+  /// Transcribes the recording into the input box instead of sending it, so
+  /// the shopkeeper sees what was heard and can fix it before the AI reads it.
+  Future<void> _onAudioRecorded(
+    BusinessAssistantAudioRecorded event,
     Emitter<BusinessAssistantState> emit,
   ) async {
-    final userMsg = ChatMessageEntity(
-      id: _nextId(),
-      text: '',
-      isFromUser: true,
-      createdAt: DateTime.now(),
-      audioPath: event.audioPath,
+    if (state.isTranscribing) return;
+    emit(state.copyWith(isTranscribing: true));
+
+    final result = await _transcribeAudioUseCase(event.audioPath);
+    result.fold(
+      (failure) {
+        final notice = ChatMessageEntity(
+          id: _nextId(),
+          text: switch (failure) {
+            NetworkFailure() || TimeoutFailure() =>
+              'Internet nahi mil raha. Dobara boliye ya likh kar bhejiye.',
+            _ => 'Awaaz saaf nahi aayi. Dobara boliye ya likh kar bhejiye.',
+          },
+          isFromUser: false,
+          createdAt: DateTime.now(),
+        );
+        emit(state.copyWith(
+          isTranscribing: false,
+          messages: [...state.messages, notice],
+        ));
+      },
+      (text) => emit(state.copyWith(
+        isTranscribing: false,
+        voiceDraft: text,
+        voiceDraftVersion: state.voiceDraftVersion + 1,
+      )),
     );
-
-    emit(state.copyWith(
-      messages: [...state.messages, userMsg],
-      isTyping: true,
-      customerCandidates: [],
-      clearPending: true,
-      clearVerifying: true,
-      clearInventoryActions: true,
-    ));
-
-    final result =
-        await _sendMessageUseCase(SendMessageParams.audio(event.audioPath));
-    _handleResult(result, emit);
   }
 
   void _onCustomerPicked(
