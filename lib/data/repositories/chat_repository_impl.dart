@@ -139,5 +139,6 @@ class ChatRepositoryImpl implements ChatRepository {
         murilAnalysis: response.murilAnalysis,
         transactionDraft: response.transactionDraft,
         inventoryActionNeeded: response.inventoryActionNeeded,
+        productOptions: response.productOptions,
       );
 }

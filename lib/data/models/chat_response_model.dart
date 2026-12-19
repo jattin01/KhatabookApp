@@ -2,6 +2,7 @@ import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
 import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
 import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
 import 'package:hisabwalla/domain/entities/muril_analysis.dart';
+import 'package:hisabwalla/domain/entities/product_option_group.dart';
 
 /// DTO for chat response.
 class ChatResponseModel {
@@ -17,6 +18,7 @@ class ChatResponseModel {
     this.murilAnalysis,
     this.transactionDraft,
     this.inventoryActionNeeded = const [],
+    this.productOptions = const [],
   });
 
   final String reply;
@@ -32,13 +34,23 @@ class ChatResponseModel {
   /// Products not found in inventory that require user action (Bug 3).
   final List<InventoryActionProduct> inventoryActionNeeded;
 
+  /// Loosely matched sale items with catalog products to choose from.
+  final List<ProductOptionGroup> productOptions;
+
   factory ChatResponseModel.fromJson(Map<String, Object?> json) {
     final rawTransactions = json['transactions'] as List<dynamic>? ?? [];
     final rawCandidates = json['customer_candidates'] as List<dynamic>? ?? [];
     final rawDraft = json['transaction_draft'] as Map<String, dynamic>?;
     final rawInventoryActions =
         json['inventory_action_needed'] as List<dynamic>? ?? [];
+    final rawProductOptions =
+        json['product_options'] as List<dynamic>? ?? [];
     return ChatResponseModel(
+      productOptions: rawProductOptions
+          .whereType<Map<String, dynamic>>()
+          .map(ProductOptionGroup.fromJson)
+          .where((g) => g.options.isNotEmpty)
+          .toList(),
       reply: json['reply'] as String? ?? '',
       audioUrl: json['audio_url'] as String?,
       transactions: rawTransactions

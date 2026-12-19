@@ -4,6 +4,7 @@ import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
 import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
 import 'package:hisabwalla/domain/entities/muril_analysis.dart';
 import 'package:dartz/dartz.dart';
+import 'package:hisabwalla/domain/entities/product_option_group.dart';
 
 /// Return record for all chat operations.
 typedef ChatResult = ({
@@ -17,6 +18,7 @@ typedef ChatResult = ({
   MurilAnalysis? murilAnalysis,
   TransactionDraftEntity? transactionDraft,
   List<InventoryActionProduct> inventoryActionNeeded,
+  List<ProductOptionGroup> productOptions,
 });
 
 /// Contract for chat operations.

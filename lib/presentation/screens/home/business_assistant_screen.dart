@@ -504,6 +504,10 @@ class _ChatBubble extends StatelessWidget {
             ],
           ),
 
+          // Tap-to-choose catalog products for a loosely matched item
+          if (!isUser && message.productOptions.isNotEmpty)
+            _ProductOptionsPicker(message: message),
+
           // Full-width draft card rendered below the bubble
           if (hasDraft)
             BlocBuilder<BusinessAssistantBloc, BusinessAssistantState>(
@@ -1009,6 +1013,86 @@ class _ClarificationBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Product options (tap to choose) ───────────────────────────────────────────
+
+/// Catalog products offered for a loosely matched sale item ("masmati rice").
+/// Tapping one sends its name, so the shopkeeper does not have to type it.
+/// Shown only while this is the latest message and nothing is being sent.
+class _ProductOptionsPicker extends StatelessWidget {
+  const _ProductOptionsPicker({required this.message});
+
+  final ChatMessageEntity message;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<BusinessAssistantBloc, BusinessAssistantState>(
+      buildWhen: (prev, curr) =>
+          prev.messages.length != curr.messages.length ||
+          prev.isTyping != curr.isTyping,
+      builder: (context, state) {
+        final isLatest = state.messages.isNotEmpty &&
+            state.messages.last.id == message.id;
+        if (!isLatest || state.isTyping) return const SizedBox.shrink();
+        final groups = message.productOptions;
+        return Padding(
+          padding: const EdgeInsets.only(
+            left: 40,
+            top: AppDimensions.spaceSM,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (final group in groups) ...<Widget>[
+                if (groups.length > 1)
+                  Padding(
+                    padding:
+                        const EdgeInsets.only(bottom: AppDimensions.spaceXS),
+                    child: Text(
+                      "'${group.itemName}' ke liye:",
+                      style: context.textStyles.label.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                Wrap(
+                  spacing: AppDimensions.spaceSM,
+                  runSpacing: AppDimensions.spaceSM,
+                  children: <Widget>[
+                    for (final option in group.options)
+                      _ProductOptionChip(label: option),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spaceSM),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProductOptionChip extends StatelessWidget {
+  const _ProductOptionChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: const Icon(Icons.check_circle_outline,
+          size: 16, color: AppColors.primary),
+      label: Text(label, style: context.textStyles.label),
+      backgroundColor: context.palette.primarySoft,
+      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
+      shape: const StadiumBorder(),
+      onPressed: () => context
+          .read<BusinessAssistantBloc>()
+          .add(BusinessAssistantMessageSent(text: label)),
     );
   }
 }

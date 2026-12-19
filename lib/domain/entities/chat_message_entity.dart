@@ -1,6 +1,7 @@
 import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
 import 'package:hisabwalla/domain/entities/inventory_action_product.dart';
 import 'package:hisabwalla/domain/entities/muril_analysis.dart';
+import 'package:hisabwalla/domain/entities/product_option_group.dart';
 import 'package:equatable/equatable.dart';
 
 /// A single message in the Business Assistant chat.
@@ -19,6 +20,7 @@ class ChatMessageEntity extends Equatable {
     this.murilAnalysis,
     this.transactionDraft,
     this.inventoryActionNeeded = const [],
+    this.productOptions = const [],
   });
 
   /// Unique identifier.
@@ -61,6 +63,9 @@ class ChatMessageEntity extends Equatable {
   /// add them to inventory or skip them before proceeding (Bug 3).
   final List<InventoryActionProduct> inventoryActionNeeded;
 
+  /// Catalog products to tap when a sale item matched only loosely.
+  final List<ProductOptionGroup> productOptions;
+
   /// True only for user voice messages (recorded locally).
   bool get isAudio => audioPath != null;
 
@@ -78,5 +83,6 @@ class ChatMessageEntity extends Equatable {
         murilAnalysis,
         transactionDraft,
         inventoryActionNeeded,
+        productOptions,
       ];
 }

@@ -304,6 +304,7 @@ class BusinessAssistantBloc
           murilAnalysis: data.murilAnalysis,
           transactionDraft: data.transactionDraft,
           inventoryActionNeeded: data.inventoryActionNeeded,
+          productOptions: data.productOptions,
         );
         emit(state.copyWith(
           messages: [...state.messages, replyMsg],
