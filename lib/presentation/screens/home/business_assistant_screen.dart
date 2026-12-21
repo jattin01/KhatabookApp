@@ -13,6 +13,7 @@ import 'package:hisabwalla/presentation/blocs/inventory/inventory_bloc.dart';
 import 'package:hisabwalla/presentation/screens/home/widgets/transaction_draft_card.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -226,6 +227,10 @@ class _BusinessAssistantScreenState extends State<BusinessAssistantScreen> {
                       // add/skip widget before any customer clarification.
                       if (state.inventoryActionNeeded.isNotEmpty) {
                         return _InventoryActionWidget(
+                          // Fresh form state for each new set of products.
+                          key: ValueKey<String>(state.inventoryActionNeeded
+                              .map((p) => p.productNameRaw)
+                              .join('|')),
                           products: state.inventoryActionNeeded,
                           pendingTransaction:
                               state.pendingTransaction ?? const {},
@@ -1593,10 +1598,20 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
     final phone = _phoneController.text.trim();
     setState(() {
       _nameError = name.isEmpty ? 'Naam zaroori hai' : null;
-      _phoneError = phone.isEmpty ? 'Mobile number zaroori hai' : null;
+      _phoneError = _validatePhone(phone);
     });
-    if (name.isEmpty || phone.isEmpty) return;
+    if (_nameError != null || _phoneError != null) return;
     widget.onSubmit(name, phone);
+  }
+
+  /// Indian mobile: exactly 10 digits, starting with 6–9.
+  static String? _validatePhone(String phone) {
+    if (phone.isEmpty) return 'Mobile number zaroori hai';
+    if (phone.length != 10) return '10 digit ka mobile number daaliye';
+    if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+      return 'Valid mobile number daaliye';
+    }
+    return null;
   }
 
   @override
@@ -1682,14 +1697,38 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
                   // Phone field
                   TextField(
                     controller: _phoneController,
-                    keyboardType: TextInputType.phone,
+                    keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.done,
+                    inputFormatters: <TextInputFormatter>[
+                      _IndianMobileFormatter(),
+                    ],
                     onSubmitted: (_) => _submit(),
                     decoration: InputDecoration(
                       labelText: 'Mobile number *',
                       hintText: '10-digit number',
                       errorText: _phoneError,
-                      prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                      // Country code is fixed to India (+91) and cannot be
+                      // changed — always visible, not part of the input.
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.only(
+                          left: AppDimensions.spaceSM,
+                          right: AppDimensions.spaceXS,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(Icons.phone_outlined, size: 18),
+                            const SizedBox(width: AppDimensions.spaceXS),
+                            Text(
+                              '+91',
+                              style: context.textStyles.body.copyWith(
+                                color: context.palette.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       border: OutlineInputBorder(
                         borderRadius:
                             BorderRadius.circular(AppDimensions.radiusMD),
@@ -1733,6 +1772,28 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Keeps only digits, max 10. A pasted "+91 98765 43210" or "098765..."
+/// is reduced to the 10-digit local number.
+class _IndianMobileFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 10 && digits.startsWith('91')) {
+      digits = digits.substring(2);
+    } else if (digits.length > 10 && digits.startsWith('0')) {
+      digits = digits.substring(1);
+    }
+    if (digits.length > 10) digits = digits.substring(0, 10);
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
     );
   }
 }
@@ -1914,6 +1975,7 @@ class _InputBar extends StatelessWidget {
 /// (inline form) or skip it so the transaction can continue.
 class _InventoryActionWidget extends StatefulWidget {
   const _InventoryActionWidget({
+    super.key,
     required this.products,
     required this.pendingTransaction,
   });
@@ -1935,9 +1997,17 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
   /// Per-product selected unit (pre-filled from the server prefill hint).
   final Map<int, String?> _selectedUnits = {};
 
+  /// Per-product editable name (AI may mis-transcribe the name).
+  final Map<int, TextEditingController> _nameControllers = {};
+  final Map<int, FocusNode> _nameFocusNodes = {};
+
+  /// Inventory product the user picked from the suggestions, per index.
+  final Map<int, InventoryItemEntity> _pickedItems = {};
+
   /// Per-product validation errors.
   final Map<int, String?> _unitErrors = {};
   final Map<int, String?> _priceErrors = {};
+  final Map<int, String?> _nameErrors = {};
 
   static const List<String> _units = [
     'kg',
@@ -1955,11 +2025,87 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
     for (final c in _priceControllers.values) {
       c.dispose();
     }
+    for (final c in _nameControllers.values) {
+      c.dispose();
+    }
+    for (final f in _nameFocusNodes.values) {
+      f.dispose();
+    }
     super.dispose();
   }
 
   TextEditingController _controller(int index) {
     return _priceControllers.putIfAbsent(index, () => TextEditingController());
+  }
+
+  TextEditingController _nameController(int index) {
+    return _nameControllers.putIfAbsent(index, () {
+      final product = widget.products[index];
+      return TextEditingController(
+        text: product.addButton?.prefill?['product_name'] ??
+            product.productName,
+      );
+    });
+  }
+
+  FocusNode _nameFocus(int index) =>
+      _nameFocusNodes.putIfAbsent(index, () => FocusNode());
+
+  List<InventoryItemEntity> _inventoryItems() {
+    final state = context.read<InventoryBloc>().state;
+    return switch (state) {
+      InventorySuccess(items: final items) => items,
+      InventoryActionInProgress(items: final items) => items,
+      _ => const <InventoryItemEntity>[],
+    };
+  }
+
+  /// Inventory products whose name contains the typed text (case-insensitive).
+  Iterable<InventoryItemEntity> _suggestions(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return const <InventoryItemEntity>[];
+    final matches = _inventoryItems()
+        .where((i) => i.productName.toLowerCase().contains(q))
+        .toList()
+      ..sort((a, b) {
+        // Names that start with the query come first.
+        final aStarts = a.productName.toLowerCase().startsWith(q) ? 0 : 1;
+        final bStarts = b.productName.toLowerCase().startsWith(q) ? 0 : 1;
+        return aStarts.compareTo(bStarts);
+      });
+    return matches.take(8);
+  }
+
+  /// Fills price and unit from the inventory product the user picked.
+  void _onItemPicked(int index, InventoryItemEntity item) {
+    setState(() {
+      _pickedItems[index] = item;
+      _nameErrors[index] = null;
+      final price = item.lastSalePrice;
+      if (price != null && price > 0) {
+        _controller(index).text = _formatPrice(price);
+        _priceErrors[index] = null;
+      }
+      if (item.unit.isNotEmpty) {
+        final lower = item.unit.toLowerCase();
+        _selectedUnits[index] = _units.contains(lower) ? lower : item.unit;
+        _unitErrors[index] = null;
+      }
+    });
+  }
+
+  static String _formatPrice(double price) =>
+      price == price.roundToDouble()
+          ? price.toStringAsFixed(0)
+          : price.toString();
+
+  /// Unit options, plus the picked product's unit if it isn't a standard one.
+  List<String> _unitOptions(int index) {
+    final unit = _selectedUnit(index);
+    if (unit != null && unit.isNotEmpty && !_units.contains(unit)) {
+      return <String>[..._units, unit];
+    }
+    return _units;
   }
 
   /// Returns the prefill unit for [product] if it's a valid entry in [_units].
@@ -1979,25 +2125,76 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
 
   void _submitAdd(int index) {
     final product = widget.products[index];
+    final name = _nameController(index).text.trim();
     final priceText = _controller(index).text.trim();
     final price = double.tryParse(priceText);
     final unit = _selectedUnit(index);
     setState(() {
+      _nameErrors[index] = name.isEmpty ? 'Product naam zaroori hai' : null;
       _priceErrors[index] =
           price == null || price <= 0 ? 'Valid price zaroori hai' : null;
       _unitErrors[index] =
           (unit == null || unit.isEmpty) ? 'Unit select karo' : null;
     });
-    if ((_priceErrors[index] ?? _unitErrors[index]) != null) return;
+    if ((_nameErrors[index] ?? _priceErrors[index] ?? _unitErrors[index]) !=
+        null) {
+      return;
+    }
+
+    // Picked from the list, or typed a name that exactly matches an existing
+    // inventory product → it is that product; keep its current stock.
+    InventoryItemEntity? existing = _pickedItems[index];
+    if (existing == null ||
+        existing.productName.toLowerCase() != name.toLowerCase()) {
+      existing = null;
+      for (final item in _inventoryItems()) {
+        if (item.productName.trim().toLowerCase() == name.toLowerCase()) {
+          existing = item;
+          break;
+        }
+      }
+    }
+    final productName = existing?.productName ?? name;
+
     context.read<BusinessAssistantBloc>().add(
           BusinessAssistantInventoryAdded(
-            productName: product.productName,
+            productName: productName,
             pricePerUnit: price!,
             unit: unit!,
-            quantity: 0.0,
-            pendingTransaction: widget.pendingTransaction,
+            // Adding from chat must never reset an existing product's stock.
+            quantity: existing?.quantity ?? 0.0,
+            pendingTransaction: _renameItem(
+              widget.pendingTransaction,
+              product.productNameRaw,
+              productName,
+            ),
           ),
         );
+    // The product list changed — refresh suggestions for later prompts.
+    context.read<InventoryBloc>().add(const InventoryRefreshed());
+  }
+
+  /// Renames the order item [from] → [to] so the resumed order finds the
+  /// product the user chose instead of the mis-transcribed name.
+  static Map<String, dynamic> _renameItem(
+    Map<String, dynamic> tx,
+    String from,
+    String to,
+  ) {
+    final items = tx['items'];
+    if (from.isEmpty || items is! List) return tx;
+    final fromLower = from.trim().toLowerCase();
+    return <String, dynamic>{
+      ...tx,
+      'items': items.map((dynamic item) {
+        if (item is Map &&
+            (item['name'] ?? '').toString().trim().toLowerCase() ==
+                fromLower) {
+          return <String, dynamic>{...item.cast<String, dynamic>(), 'name': to};
+        }
+        return item;
+      }).toList(),
+    };
   }
 
   void _skipProduct(int index) {
@@ -2148,9 +2345,16 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                                       isExpanded ? null : index;
                                   _priceErrors[index] = null;
                                   _unitErrors[index] = null;
-                                  // Re-initialise unit from server prefill
-                                  _selectedUnits[index] =
-                                      _prefillUnit(product);
+                                  _nameErrors[index] = null;
+                                  // Re-initialise unit from the picked
+                                  // product, else from the server prefill
+                                  final picked = _pickedItems[index];
+                                  _selectedUnits[index] = picked != null
+                                      ? (_units.contains(
+                                              picked.unit.toLowerCase())
+                                          ? picked.unit.toLowerCase()
+                                          : picked.unit)
+                                      : _prefillUnit(product);
                                 }),
                                 icon: Icon(
                                   isExpanded
@@ -2179,29 +2383,25 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                         if (isExpanded) ...<Widget>[
                           const SizedBox(height: AppDimensions.spaceMD),
 
-                          // Read-only product name field — shows normalized name
-                          TextField(
-                            enabled: false,
-                            controller: TextEditingController(
-                                text: product.addButton?.prefill?['product_name'] ??
-                                    product.productName),
-                            decoration: InputDecoration(
-                              labelText: 'Product naam',
-                              prefixIcon: const Icon(
-                                  Icons.inventory_2_outlined,
-                                  size: 16),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                    AppDimensions.radiusMD),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppDimensions.spaceMD,
-                                vertical: AppDimensions.spaceSM,
-                              ),
-                              isDense: true,
-                              filled: true,
-                              fillColor: context.palette.surfaceAlt,
-                            ),
+                          // Editable product name with inventory suggestions
+                          _ProductNameField(
+                            controller: _nameController(index),
+                            focusNode: _nameFocus(index),
+                            errorText: _nameErrors[index],
+                            suggestions: _suggestions,
+                            onSelected: (item) => _onItemPicked(index, item),
+                            onChanged: (text) {
+                              final picked = _pickedItems[index];
+                              final stale = picked != null &&
+                                  picked.productName.toLowerCase() !=
+                                      text.trim().toLowerCase();
+                              if (stale || _nameErrors[index] != null) {
+                                setState(() {
+                                  if (stale) _pickedItems.remove(index);
+                                  _nameErrors[index] = null;
+                                });
+                              }
+                            },
                           ),
                           const SizedBox(height: AppDimensions.spaceSM),
 
@@ -2253,7 +2453,7 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
                               ),
                               isDense: true,
                             ),
-                            items: _units
+                            items: _unitOptions(index)
                                 .map((u) => DropdownMenuItem(
                                       value: u,
                                       child: Text(u),
@@ -2297,3 +2497,101 @@ class _InventoryActionWidgetState extends State<_InventoryActionWidget> {
   }
 }
 
+/// Product name input that suggests matching inventory products as the user
+/// types. Picking one fills its price and unit; any other text is used as a
+/// new product name.
+class _ProductNameField extends StatelessWidget {
+  const _ProductNameField({
+    required this.controller,
+    required this.focusNode,
+    required this.errorText,
+    required this.suggestions,
+    required this.onSelected,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String? errorText;
+  final Iterable<InventoryItemEntity> Function(String query) suggestions;
+  final ValueChanged<InventoryItemEntity> onSelected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return RawAutocomplete<InventoryItemEntity>(
+      textEditingController: controller,
+      focusNode: focusNode,
+      displayStringForOption: (item) => item.productName,
+      optionsBuilder: (value) => suggestions(value.text),
+      onSelected: onSelected,
+      fieldViewBuilder: (context, textController, node, onFieldSubmitted) {
+        return TextField(
+          controller: textController,
+          focusNode: node,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          onChanged: onChanged,
+          onSubmitted: (_) => onFieldSubmitted(),
+          decoration: InputDecoration(
+            labelText: 'Product naam *',
+            hintText: 'Naam likhiye ya list se chuniye',
+            errorText: errorText,
+            prefixIcon: const Icon(Icons.inventory_2_outlined, size: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.spaceMD,
+              vertical: AppDimensions.spaceSM,
+            ),
+            isDense: true,
+          ),
+        );
+      },
+      optionsViewBuilder: (context, onOptionSelected, options) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            color: context.palette.surface,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMD),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220, maxWidth: 320),
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: options.length,
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1, color: context.palette.border),
+                itemBuilder: (context, i) {
+                  final item = options.elementAt(i);
+                  final price = item.lastSalePrice;
+                  return ListTile(
+                    dense: true,
+                    title: Text(
+                      item.productName,
+                      style: context.textStyles.body.copyWith(
+                        color: context.palette.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      price != null && price > 0
+                          ? 'Rs.${price.toStringAsFixed(0)}/${item.unit}'
+                          : item.unit,
+                      style: context.textStyles.label.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                    onTap: () => onOptionSelected(item),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
