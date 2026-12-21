@@ -29,7 +29,7 @@ abstract final class AppDimensions {
   static const double homeSummaryCardHeight = 96;
   static const double transactionTileExtent = 88;
   static const double customerTileExtent = 84;
-  static const double splashLogoSize = 92;
+  static const double splashLogoWidth = 220;
   static const double onboardingIllustrationHeight = 260;
   static const double detailHeroHeight = 260;
   static const double mobileBreakpoint = 600;
