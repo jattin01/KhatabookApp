@@ -1738,19 +1738,20 @@ class _PhoneInputWidgetState extends State<_PhoneInputWidget> {
                         vertical: AppDimensions.spaceSM,
                       ),
                       isDense: true,
+                      // Live digit count so the user sees 10 are required.
+                      counterText: '${_phoneController.text.length}/10',
                     ),
-                    onChanged: (_) {
-                      if (_phoneError != null) {
-                        setState(() => _phoneError = null);
-                      }
-                    },
+                    // Rebuild on every keystroke: updates the counter and
+                    // enables Confirm only at exactly 10 digits.
+                    onChanged: (_) => setState(() => _phoneError = null),
                   ),
                   const SizedBox(height: AppDimensions.spaceMD),
 
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: _submit,
+                      onPressed:
+                          _phoneController.text.length == 10 ? _submit : null,
                       icon: const Icon(Icons.check_circle_outline, size: 18),
                       label: const Text('Confirm karein'),
                       style: ElevatedButton.styleFrom(
