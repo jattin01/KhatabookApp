@@ -1,5 +1,7 @@
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
+import 'package:hisabwalla/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Animated logo used on the splash screen.
 class AnimatedLogo extends StatelessWidget {
@@ -8,9 +10,6 @@ class AnimatedLogo extends StatelessWidget {
     required this.animation,
     super.key,
   });
-
-  /// Brand wordmark (mascot + name).
-  static const String asset = 'assets/icons/app_logo.png';
 
   /// Shared animation for fade and scale.
   final Animation<double> animation;
@@ -22,11 +21,10 @@ class AnimatedLogo extends StatelessWidget {
         opacity: animation,
         child: ScaleTransition(
           scale: animation,
-          // Full wordmark (mascot + name), sized by width.
-          child: Image.asset(
-            asset,
-            width: AppDimensions.splashLogoWidth,
-            fit: BoxFit.contain,
+          child: SvgPicture.asset(
+            AppConstants.logoAsset,
+            width: AppDimensions.splashLogoSize,
+            height: AppDimensions.splashLogoSize,
           ),
         ),
       ),

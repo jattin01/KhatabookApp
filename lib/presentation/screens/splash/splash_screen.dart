@@ -52,7 +52,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _precacheAssets() async {
     await Future.wait(<Future<void>>[
-      precacheImage(const AssetImage(AnimatedLogo.asset), context),
+      const SvgAssetLoader(AppConstants.logoAsset).loadBytes(context),
       const SvgAssetLoader(AppConstants.onboardingOneAsset).loadBytes(context),
       const SvgAssetLoader(AppConstants.onboardingTwoAsset).loadBytes(context),
       const SvgAssetLoader(AppConstants.onboardingThreeAsset).loadBytes(context),
