@@ -32,6 +32,10 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   late TransactionDraftEntity _draft;
   bool _isEditing = false;
 
+  /// Set on the first Confirm tap: the button is disabled so one sale is
+  /// never sent (and recorded) more than once.
+  bool _submitted = false;
+
   void _setEditing(bool value) {
     setState(() => _isEditing = value);
     widget.onEditingChanged?.call(value);
@@ -197,6 +201,8 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   }
 
   void _confirm() {
+    if (_submitted) return;
+    setState(() => _submitted = true);
     context.read<BusinessAssistantBloc>().add(
           BusinessAssistantDraftConfirmed(pendingTransaction: _tx),
         );
@@ -529,9 +535,9 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
                 ),
                 const SizedBox(height: AppDimensions.spaceSM),
                 FilledButton.icon(
-                  onPressed: _confirm,
+                  onPressed: _submitted ? null : _confirm,
                   icon: const Icon(Icons.check, size: 18),
-                  label: const Text('Confirm Transaction'),
+                  label: Text(_submitted ? 'Confirm ho raha hai…' : 'Confirm Transaction'),
                   style: FilledButton.styleFrom(
                     minimumSize:
                         const Size.fromHeight(AppDimensions.buttonHeight),

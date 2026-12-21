@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:hisabwalla/core/errors/failure.dart';
+import 'package:hisabwalla/domain/repositories/chat_repository.dart';
 import 'package:hisabwalla/domain/usecases/add_to_inventory_usecase.dart';
 import 'package:hisabwalla/domain/usecases/confirm_customer_usecase.dart';
 import 'package:hisabwalla/domain/usecases/confirm_transaction_usecase.dart';
@@ -153,6 +156,58 @@ void main() {
       },
       wait: const Duration(milliseconds: 60),
       verify: (_) => verify(() => transcribe(audioPath)).called(1),
+    );
+  });
+
+  group('BusinessAssistantBloc draft confirm', () {
+    const tx = <String, dynamic>{'type': 'sale', 'customer_name': 'Aakash'};
+    const ChatResult recorded = (
+      reply: 'Sale recorded',
+      audioUrl: null,
+      transactions: [],
+      confidence: null,
+      clarificationNeeded: null,
+      customerCandidates: [],
+      pendingTransaction: null,
+      murilAnalysis: null,
+      transactionDraft: null,
+      inventoryActionNeeded: [],
+      productOptions: [],
+    );
+
+    late _MockConfirmTransactionUseCase confirmTx;
+
+    setUpAll(() {
+      registerFallbackValue(const ConfirmTransactionParams(pendingTransaction: tx));
+    });
+
+    blocTest<BusinessAssistantBloc, BusinessAssistantState>(
+      'repeated Confirm taps while the first is in flight record the sale once',
+      build: () {
+        confirmTx = _MockConfirmTransactionUseCase();
+        final reply = Completer<Either<Failure, ChatResult>>();
+        when(() => confirmTx(any())).thenAnswer((_) => reply.future);
+        Future<void>.delayed(const Duration(milliseconds: 20),
+            () => reply.complete(const Right(recorded)));
+        return BusinessAssistantBloc(
+          sendMessageUseCase: sendMessage,
+          transcribeAudioUseCase: transcribe,
+          confirmCustomerUseCase: _MockConfirmCustomerUseCase(),
+          confirmTransactionUseCase: confirmTx,
+          addToInventoryUseCase: _MockAddToInventoryUseCase(),
+          skipProductUseCase: _MockSkipProductUseCase(),
+        );
+      },
+      act: (bloc) {
+        for (var i = 0; i < 8; i++) {
+          bloc.add(const BusinessAssistantDraftConfirmed(pendingTransaction: tx));
+        }
+      },
+      wait: const Duration(milliseconds: 60),
+      verify: (bloc) {
+        verify(() => confirmTx(any())).called(1);
+        expect(bloc.state.isTyping, isFalse);
+      },
     );
   });
 }

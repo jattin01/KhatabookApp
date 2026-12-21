@@ -151,7 +151,7 @@ class BusinessAssistantBloc
     Emitter<BusinessAssistantState> emit,
   ) async {
     final pending = state.pendingTransaction;
-    if (pending == null) return;
+    if (pending == null || state.isTyping) return;
 
     emit(state.copyWith(
       customerCandidates: [],
@@ -174,7 +174,7 @@ class BusinessAssistantBloc
     Emitter<BusinessAssistantState> emit,
   ) async {
     final pending = state.pendingTransaction;
-    if (pending == null) return;
+    if (pending == null || state.isTyping) return;
 
     emit(state.copyWith(
       customerCandidates: [],
@@ -204,7 +204,16 @@ class BusinessAssistantBloc
     BusinessAssistantDraftConfirmed event,
     Emitter<BusinessAssistantState> emit,
   ) async {
-    emit(state.copyWith(isTyping: true, customerCandidates: [], clearVerifying: true));
+    // A confirm is already on its way: further taps must not record the sale again.
+    if (state.isTyping) return;
+    // Hide the draft card at once so it cannot be confirmed twice; a reply that
+    // still needs the customer brings the pending transaction back.
+    emit(state.copyWith(
+      isTyping: true,
+      customerCandidates: [],
+      clearVerifying: true,
+      clearPending: true,
+    ));
     final result = await _confirmTransactionUseCase(
       ConfirmTransactionParams(
         pendingTransaction: event.pendingTransaction,
