@@ -117,6 +117,33 @@ class CustomerTile extends StatelessWidget {
                   ),
                 ],
               )
+            else if (customer.balance < 0)
+              // Paid more than owed: the extra is an advance with the shop.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    customer.balance.abs().toInr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: AppDimensions.spaceXXS),
+                  Text(
+                    'Advance',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              )
             else
               const Row(
                 mainAxisSize: MainAxisSize.min,

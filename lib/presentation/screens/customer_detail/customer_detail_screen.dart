@@ -260,8 +260,10 @@ class _CustomerSliverAppBar extends StatelessWidget {
                         Expanded(
                           child: _MetricItem(
                             amount: customer.balance.abs().toInr,
-                            label: 'Pending',
-                            amountColor: _orange,
+                            // Negative balance = customer paid in advance.
+                            label: customer.balance < 0 ? 'Advance' : 'Pending',
+                            amountColor:
+                                customer.balance < 0 ? _green : _orange,
                           ),
                         ),
                       ],
