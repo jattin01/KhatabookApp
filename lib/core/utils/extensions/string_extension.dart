@@ -27,6 +27,17 @@ extension NullableStringX on String? {
   bool get isNullOrBlank => this == null || this!.trim().isEmpty;
 }
 
+extension QuantityX on num {
+  /// Quantity for display: up to 3 decimals, whole numbers without ".0"
+  /// (1.25 → "1.25", 0.25 → "0.25", 9.74 → "9.74", 2.0 → "2").
+  String get toQty {
+    final double value = double.parse(toStringAsFixed(3));
+    return value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toString();
+  }
+}
+
 extension CurrencyX on num {
   /// Formats a number in Indian grouping with the rupee symbol.
   String get toInr => '₹${toIndianGrouping()}';

@@ -1,6 +1,7 @@
 import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
 import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
 import 'package:hisabwalla/domain/entities/inventory_entity.dart';
 import 'package:hisabwalla/presentation/blocs/home/business_assistant_bloc.dart';
@@ -62,7 +63,7 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
     _nameControllers =
         _draft.items.map((i) => TextEditingController(text: i.name)).toList();
     _qtyControllers = _draft.items
-        .map((i) => TextEditingController(text: i.quantity?.toString() ?? ''))
+        .map((i) => TextEditingController(text: i.quantity?.toQty ?? ''))
         .toList();
     _rateControllers = _draft.items
         .map((i) =>
@@ -144,7 +145,8 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
           double.tryParse(_qtyControllers[i].text) ?? (item.quantity ?? 0);
       final double rate =
           double.tryParse(_rateControllers[i].text) ?? (item.ratePerUnit ?? 0);
-      final double subtotal = qty * rate;
+      final double subtotal = _draftLineTotal(
+          item, _qtyControllers[i].text, _rateControllers[i].text);
       final String priceSource =
           name.toLowerCase() != item.name.toLowerCase()
               ? 'user'
@@ -217,9 +219,11 @@ class _TransactionDraftCardState extends State<TransactionDraftCard> {
   double _liveTotal() {
     double total = 0;
     for (int i = 0; i < _nameControllers.length; i++) {
-      final double qty = double.tryParse(_qtyControllers[i].text) ?? 0;
-      final double rate = double.tryParse(_rateControllers[i].text) ?? 0;
-      total += qty * rate;
+      total += i < _draft.items.length
+          ? _draftLineTotal(_draft.items[i], _qtyControllers[i].text,
+              _rateControllers[i].text)
+          : (double.tryParse(_qtyControllers[i].text) ?? 0) *
+              (double.tryParse(_rateControllers[i].text) ?? 0);
     }
     return total;
   }
@@ -557,8 +561,8 @@ class _ViewItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String qty =
-        item.quantity?.toStringAsFixed(item.quantity == item.quantity?.roundToDouble() ? 0 : 1) ?? '?';
+    // 1.25 kg must not show as "1.3" (it was cut to one decimal).
+    final String qty = item.quantity?.toQty ?? '?';
     final String unit = item.unit != null ? ' ${item.unit}' : '';
     final String rate = item.ratePerUnit != null
         ? '₹${item.ratePerUnit!.toStringAsFixed(0)}'
@@ -668,11 +672,8 @@ class _ProductEditCard extends StatelessWidget {
   final VoidCallback onQtyRateChanged;
   final VoidCallback? onDelete;
 
-  double get _itemTotal {
-    final qty = double.tryParse(qtyController.text) ?? 0;
-    final rate = double.tryParse(rateController.text) ?? 0;
-    return qty * rate;
-  }
+  double get _itemTotal =>
+      _draftLineTotal(item, qtyController.text, rateController.text);
 
   @override
   Widget build(BuildContext context) {
@@ -1058,4 +1059,24 @@ class _DashedBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.borderRadius != borderRadius;
+}
+
+/// Line total in the draft card. A line the shopkeeper said in rupees
+/// ("750 ke bullet rice" = 9.74 kg × ₹77) keeps its exact amount while the
+/// quantity and rate fields are left as shown; once either is edited the
+/// total is quantity × rate.
+double _draftLineTotal(
+  TransactionDraftItemEntity item,
+  String qtyText,
+  String rateText,
+) {
+  final double qty = double.tryParse(qtyText) ?? 0;
+  final double rate = double.tryParse(rateText) ?? 0;
+  final double shownQty = double.tryParse(item.quantity?.toQty ?? '') ?? -1;
+  final double shownRate =
+      double.tryParse(item.ratePerUnit?.toStringAsFixed(0) ?? '') ?? -1;
+  final bool unchanged = (qty - shownQty).abs() < 0.0005 &&
+      (rate - shownRate).abs() < 0.005;
+  if (unchanged && item.subtotal > 0) return item.subtotal;
+  return qty * rate;
 }

@@ -2,6 +2,7 @@ import 'package:hisabwalla/app/themes/app_colors.dart';
 import 'package:hisabwalla/app/themes/app_dimensions.dart';
 import 'package:hisabwalla/core/utils/extensions/context_extension.dart';
 import 'package:hisabwalla/core/utils/extensions/date_extension.dart';
+import 'package:hisabwalla/core/utils/extensions/string_extension.dart';
 import 'package:hisabwalla/domain/entities/chat_customer_candidate.dart';
 import 'package:hisabwalla/domain/entities/chat_message_entity.dart';
 import 'package:hisabwalla/domain/entities/chat_transaction_entity.dart';
@@ -955,9 +956,7 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String qty = item.quantity == item.quantity.roundToDouble()
-        ? item.quantity.toInt().toString()
-        : item.quantity.toString();
+    final String qty = item.quantity.toQty;
     final String unit = item.unit != null ? ' ${item.unit}' : '';
     final String rate = item.ratePerUnit == item.ratePerUnit.roundToDouble()
         ? item.ratePerUnit.toInt().toString()
